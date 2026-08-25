@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema(
     provider: { type: String, enum: ['local', 'google'], default: 'local' },
     agreedToTerms: { type: Boolean, default: false },
     saveUltrasoundImages: { type: Boolean, default: false },
+    resetPasswordToken: { type: String, default: null },
+    resetPasswordExpires: { type: Date, default: null },
   },
   { timestamps: true }
 );

@@ -27,9 +27,22 @@ async function getBookedSlotsByDate(doctorId) {
 
   const booked = {};
   for (const booking of bookings) {
-    const dateKey = booking.appointmentDate.toISOString().slice(0, 10);
-    if (!booked[dateKey]) booked[dateKey] = new Set();
-    booked[dateKey].add(booking.timeSlot);
+    try {
+      // appointmentDate may be a Date object or an ISO string — handle both safely
+      const raw = booking.appointmentDate;
+      let dateKey;
+      if (raw instanceof Date) {
+        dateKey = raw.toISOString().slice(0, 10);
+      } else if (typeof raw === 'string') {
+        dateKey = raw.slice(0, 10);
+      } else {
+        continue; // skip malformed entries
+      }
+      if (!booked[dateKey]) booked[dateKey] = new Set();
+      booked[dateKey].add(booking.timeSlot);
+    } catch (e) {
+      console.warn('Skipping malformed booking entry:', booking._id, e.message);
+    }
   }
   return booked;
 }
@@ -46,11 +59,17 @@ function filterAvailableSlots(availableSlots, bookedByDate) {
 
 async function enrichDoctorWithAvailability(doctor) {
   const doc = doctor.toObject ? doctor.toObject() : doctor;
-  const bookedByDate = await getBookedSlotsByDate(doc._id);
-  return {
-    ...doc,
-    availableSlots: filterAvailableSlots(doc.availableSlots || [], bookedByDate),
-  };
+  try {
+    const bookedByDate = await getBookedSlotsByDate(doc._id);
+    return {
+      ...doc,
+      availableSlots: filterAvailableSlots(doc.availableSlots || [], bookedByDate),
+    };
+  } catch (e) {
+    console.warn('Failed to enrich doctor', doc._id, e.message);
+    // Return doctor without availability filtering rather than failing the whole request
+    return { ...doc, availableSlots: doc.availableSlots || [] };
+  }
 }
 
 router.post('/specialist-match', async (req, res) => {

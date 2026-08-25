@@ -119,34 +119,55 @@ class GradCAMExplainer:
         self,
         image: np.ndarray,
         original_image_path: Optional[str] = None,
-        alpha: float = 0.42,
+        alpha: float = 0.50,
         class_idx: Optional[int] = None,
     ) -> GradCAMResult:
         image_batch = self._ensure_batch(image)
+        image_tensor = tf.cast(image_batch, tf.float32)
 
-        with tf.GradientTape() as tape:
-            conv_outputs, predictions = self.grad_model(image_batch)
+        # Canonical Grad-CAM: we need d(loss)/d(conv_outputs).
+        # Step 1: run a forward pass to get the feature maps (conv_outputs).
+        # Step 2: wrap the loss computation in a tape that watches those feature maps.
+        # Using persistent=True so we can call gradient() after the context exits.
+        with tf.GradientTape(persistent=True) as tape:
+            conv_outputs, predictions = self.grad_model(image_tensor)
+            tape.watch(conv_outputs)  # must watch BEFORE loss is computed in this tape
 
+            # Determine which class score to back-propagate
             if predictions.shape[-1] == 1:
                 if class_idx is None:
                     class_idx = int(predictions[0, 0] >= self.binary_threshold)
-                loss = predictions[:, 0] if class_idx == 1 else 1.0 - predictions[:, 0]
+                # Detach predictions from the main graph; only conv_outputs is watched
+                pred_value = tf.identity(predictions)
+                loss = pred_value[:, 0] if class_idx == 1 else 1.0 - pred_value[:, 0]
             else:
                 if class_idx is None:
                     class_idx = int(tf.argmax(predictions[0]).numpy())
-                loss = predictions[:, class_idx]
+                pred_value = tf.identity(predictions)
+                loss = pred_value[:, class_idx]
 
+        # Compute gradients of loss w.r.t. the conv feature maps
         grads = tape.gradient(loss, conv_outputs)
+        del tape  # free persistent tape
+
+        if grads is None:
+            raise ValueError(
+                "Grad-CAM: tape.gradient returned None — the conv layer output "
+                "is not connected to the loss. Try a different target layer."
+            )
 
         if grads.shape.rank is None or grads.shape.rank < 2:
             raise ValueError("Grad-CAM requires a spatial feature map tensor")
 
+        # Global average pool over batch + spatial dims → per-channel importance weights
+        # grads shape: (1, H, W, C)  →  pooled_grads shape: (C,)
         reduce_axes = tuple(range(grads.shape.rank - 1))
         pooled_grads = tf.reduce_mean(grads, axis=reduce_axes)
 
-        conv_outputs = conv_outputs[0]
+        # Weighted sum of feature maps → heatmap
+        conv_outputs = conv_outputs[0]   # drop batch dim → (H, W, C)
         heatmap = tf.reduce_sum(tf.multiply(pooled_grads, conv_outputs), axis=-1)
-        heatmap = tf.maximum(heatmap, 0)
+        heatmap = tf.maximum(heatmap, 0)  # ReLU
 
         max_value = tf.reduce_max(heatmap)
         heatmap = heatmap / tf.maximum(max_value, tf.keras.backend.epsilon())
@@ -154,15 +175,15 @@ class GradCAMExplainer:
 
         original_image = self._load_original_image(original_image_path, image_batch)
         original_height, original_width = original_image.shape[:2]
-        heatmap = cv2.resize(heatmap, (original_width, original_height))
+        heatmap_resized = cv2.resize(heatmap, (original_width, original_height))
 
-        heatmap_colored = cv2.applyColorMap(np.uint8(255 * heatmap), cv2.COLORMAP_JET)
+        heatmap_colored = cv2.applyColorMap(np.uint8(255 * heatmap_resized), cv2.COLORMAP_JET)
         heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
 
         overlay = cv2.addWeighted(original_image, 1.0 - alpha, heatmap_colored, alpha, 0)
 
         return GradCAMResult(
-            heatmap=heatmap,
+            heatmap=heatmap_resized,
             overlay=overlay,
             heatmap_data_url=self._image_to_data_url(heatmap_colored),
             overlay_data_url=self._image_to_data_url(overlay),

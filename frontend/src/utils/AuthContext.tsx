@@ -33,6 +33,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const currentToken = getToken()
     if (u && currentToken) {
       saveSession(currentToken, u)
+      setToken(currentToken)   // sync React token state so isLoggedIn flips immediately
+    } else if (!u) {
+      setToken(null)
     }
   }, [])
 

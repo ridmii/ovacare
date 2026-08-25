@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { GlassCard } from '../components/GlassCard'
 
-const FLASK_API = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5001'
+const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001'
 import { GradientButton } from '../components/GradientButton'
 import {
   downloadScanReportPdf,
@@ -34,6 +34,7 @@ interface ScanResults {
   diagnosis: string
   severity: string
   follicleCount: number
+  follicleCountReliable?: boolean
   avgFollicleSize?: number
   follicleDistribution?: string
   recommendations: string[]
@@ -124,6 +125,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
           diagnosis: data.analysis.diagnosis,
           severity: data.analysis.severity,
           follicleCount: data.analysis.follicleCount,
+          follicleCountReliable: data.analysis.follicleCountReliable !== false,
           avgFollicleSize: data.analysis.avgFollicleSize,
           follicleDistribution: data.analysis.follicleDistribution,
           visualization: data.analysis.visualization || null,
@@ -252,13 +254,23 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-ovacare-gray">
                     Grad-CAM overlay
                   </div>
-                  <div className="aspect-square rounded-lg overflow-hidden bg-gray-100">
-                    {(results.visualization?.overlayImageDataUrl || preview) && (
+                  <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
+                    {results.visualization?.overlayImageDataUrl ? (
                       <img
-                        src={results.visualization?.overlayImageDataUrl || preview || ''}
-                        alt={results.visualization ? 'Grad-CAM overlay of uploaded scan' : 'Uploaded scan'}
+                        src={results.visualization.overlayImageDataUrl}
+                        alt="Grad-CAM heatmap overlay highlighting regions of interest"
                         className="w-full h-full object-cover"
                       />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-2 text-center p-4">
+                        <span className="text-3xl">🔬</span>
+                        <p className="text-xs text-ovacare-gray">
+                          Grad-CAM loading…
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          The heatmap will appear after the model processes your image.
+                        </p>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -314,9 +326,19 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                   <span className="font-medium text-ovacare-navy">
                     {t('scan.resultsSection.follicleCountLabel')}:
                   </span>
-                  <span className="text-xl font-bold text-ovacare-purple">
-                    {results.follicleCount}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl font-bold text-ovacare-purple">
+                      {results.follicleCount}
+                    </span>
+                    {results.follicleCountReliable === false && (
+                      <span
+                        title="This count is an AI-based estimate. Automated counting was not reliable for this image due to speckle noise. A radiologist should confirm."
+                        className="cursor-help rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 border border-amber-200"
+                      >
+                        ~estimated
+                      </span>
+                    )}
+                  </div>
                 </div>
               </GlassCard>
             </div>

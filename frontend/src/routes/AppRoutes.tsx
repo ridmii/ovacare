@@ -13,6 +13,7 @@ import {
   LoginPage,
   SignupPage,
   ProfilePage,
+  ResetPasswordPage,
 } from './lazyPages'
 
 function pageFromPath(pathname: string): string {
@@ -33,7 +34,9 @@ export function AppRoutes() {
   const navigate = useNavigate()
   const activePage = pageFromPath(location.pathname)
   const isAuthRoute =
-    location.pathname.startsWith('/login') || location.pathname.startsWith('/signup')
+    location.pathname.startsWith('/login') ||
+    location.pathname.startsWith('/signup') ||
+    location.pathname.startsWith('/reset-password')
 
   const setActivePage = (page: string) => {
     const routes: Record<string, string> = {
@@ -123,6 +126,14 @@ export function AppRoutes() {
             element={
               <LazyPage>
                 <ProfilePage setActivePage={setActivePage} />
+              </LazyPage>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <LazyPage>
+                <ResetPasswordPage setActivePage={setActivePage} />
               </LazyPage>
             }
           />

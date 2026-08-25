@@ -9,3 +9,4 @@ export const BookingConfirmationPage = lazy(() => import('../pages/BookingConfir
 export const LoginPage = lazy(() => import('../pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 export const SignupPage = lazy(() => import('../pages/SignupPage').then((module) => ({ default: module.SignupPage })))
 export const ProfilePage = lazy(() => import('../pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
+export const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))

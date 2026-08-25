@@ -170,4 +170,129 @@ router.get('/me', async (req, res) => {
   }
 });
 
+// POST /api/auth/forgot-password — send a password reset link/token
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+
+    // Always return success to avoid user-enumeration
+    if (!user || user.provider === 'google') {
+      return res.json({ message: 'If that email is registered, a reset link has been sent.' });
+    }
+
+    // Generate a secure random token
+    const crypto = require('crypto');
+    const token = crypto.randomBytes(32).toString('hex');
+    const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    user.resetPasswordToken = token;
+    user.resetPasswordExpires = expires;
+    await user.save();
+
+    // Build reset URL — frontend handles /reset-password?token=...
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const resetUrl = `${frontendUrl}/reset-password?token=${token}&email=${encodeURIComponent(email)}`;
+
+    // Try to send via the existing email service
+    try {
+      const { send_email } = require('../services/email_service');
+      // email_service is Python — use the HTTP endpoint instead
+    } catch (_) {}
+
+    // Use nodemailer if available, otherwise save to DB
+    let emailSent = false;
+    const smtpHost = process.env.SMTP_HOST || '';
+    const smtpUser = process.env.SMTP_USER || '';
+    const smtpPass = (process.env.SMTP_PASSWORD || '').replace(/\s/g, '');
+    const smtpPort = parseInt(process.env.SMTP_PORT || '587', 10);
+    const fromAddr = process.env.SMTP_FROM || smtpUser;
+
+    if (smtpHost && smtpUser && smtpPass) {
+      try {
+        const nodemailer = require('nodemailer');
+        const transporter = nodemailer.createTransport({
+          host: smtpHost,
+          port: smtpPort,
+          secure: smtpPort === 465,
+          auth: { user: smtpUser, pass: smtpPass },
+        });
+        await transporter.sendMail({
+          from: `"OvaCare" <${fromAddr}>`,
+          to: email,
+          subject: 'Reset your OvaCare password',
+          text: `You requested a password reset. Click the link below (valid for 1 hour):\n\n${resetUrl}\n\nIf you didn't request this, ignore this email.`,
+          html: `
+            <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#333">
+              <h2 style="color:#6e56cf">Reset your OvaCare password</h2>
+              <p>You requested a password reset. Click the button below (valid for <strong>1 hour</strong>):</p>
+              <a href="${resetUrl}" style="display:inline-block;padding:12px 24px;background:#6e56cf;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;margin:16px 0">
+                Reset Password
+              </a>
+              <p style="color:#888;font-size:13px">If you didn't request this, you can safely ignore this email.</p>
+              <p style="color:#aaa;font-size:12px">Link: ${resetUrl}</p>
+            </div>`,
+        });
+        emailSent = true;
+      } catch (mailErr) {
+        console.error('[auth/forgot-password] SMTP error:', mailErr.message);
+      }
+    }
+
+    // Log reset token in development when email not sent
+    if (!emailSent) {
+      console.log(`[auth/forgot-password] Reset token for ${email}: ${token}`);
+      console.log(`[auth/forgot-password] Reset URL: ${resetUrl}`);
+    }
+
+    return res.json({
+      message: 'If that email is registered, a reset link has been sent.',
+      // In dev (no SMTP), expose the link directly so it can be used
+      ...(!emailSent && process.env.NODE_ENV !== 'production'
+        ? { devResetUrl: resetUrl }
+        : {}),
+    });
+  } catch (err) {
+    console.error('[auth/forgot-password]', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/auth/reset-password — verify token and update password
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { email, token, newPassword } = req.body;
+    if (!email || !token || !newPassword) {
+      return res.status(400).json({ error: 'Email, token, and new password are required.' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: 'Reset link is invalid or has expired.' });
+    }
+
+    user.password = newPassword; // pre-save hook will hash it
+    user.resetPasswordToken = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    res.json({ message: 'Password updated successfully. You can now log in.' });
+  } catch (err) {
+    console.error('[auth/reset-password]', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 module.exports = router;

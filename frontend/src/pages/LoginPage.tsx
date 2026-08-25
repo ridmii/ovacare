@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useGoogleLogin } from '@react-oauth/google'
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, Stethoscope, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, Stethoscope, AlertCircle, CheckCircle, Loader2, X, KeyRound } from 'lucide-react'
 import { GlassCard } from '../components/GlassCard'
 import { GradientButton } from '../components/GradientButton'
 import { FloatingElements } from '../components/FloatingElements'
@@ -21,6 +21,36 @@ export function LoginPage({ setActivePage }: LoginPageProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+
+  // Forgot password state
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
+  const [fpEmail, setFpEmail] = useState('')
+  const [fpLoading, setFpLoading] = useState(false)
+  const [fpSuccess, setFpSuccess] = useState(false)
+  const [fpError, setFpError] = useState<string | null>(null)
+
+  const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000'
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!fpEmail) { setFpError('Please enter your email address.'); return }
+    setFpLoading(true)
+    setFpError(null)
+    try {
+      const res = await fetch(`${API_URL}/api/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: fpEmail }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Request failed')
+      setFpSuccess(true)
+    } catch (err: any) {
+      setFpError(err?.message || 'Something went wrong. Please try again.')
+    } finally {
+      setFpLoading(false)
+    }
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target
@@ -222,7 +252,11 @@ export function LoginPage({ setActivePage }: LoginPageProps) {
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <label className="block text-sm font-medium text-ovacare-navy">{t('auth.login.passwordLabel')}</label>
-                  <button type="button" className="text-sm font-medium text-ovacare-purple transition hover:text-ovacare-deep">
+                  <button
+                    type="button"
+                    onClick={() => { setShowForgotPassword(true); setFpEmail(form.email); setFpSuccess(false); setFpError(null) }}
+                    className="text-sm font-medium text-ovacare-purple transition hover:text-ovacare-deep"
+                  >
                     {t('auth.login.forgotPassword')}
                   </button>
                 </div>
@@ -278,6 +312,100 @@ export function LoginPage({ setActivePage }: LoginPageProps) {
           </GlassCard>
         </motion.div>
       </div>
+
+      {/* ── Forgot-password overlay ── */}
+      <AnimatePresence>
+        {showForgotPassword && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm"
+            onClick={(e) => { if (e.target === e.currentTarget) { setShowForgotPassword(false); setFpSuccess(false); setFpError(null) } }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 20 }}
+              transition={{ duration: 0.25 }}
+              className="relative w-full max-w-sm rounded-3xl border border-white/40 bg-white/90 p-8 shadow-2xl backdrop-blur-xl"
+            >
+              <button
+                onClick={() => { setShowForgotPassword(false); setFpSuccess(false); setFpError(null) }}
+                className="absolute right-4 top-4 rounded-full p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-ovacare-purple to-ovacare-deep text-white shadow-lg">
+                <KeyRound className="h-5 w-5" />
+              </div>
+
+              {fpSuccess ? (
+                <div>
+                  <h3 className="text-xl font-bold text-ovacare-navy">Check your inbox</h3>
+                  <p className="mt-2 text-sm text-ovacare-gray">
+                    If <strong>{fpEmail}</strong> is registered, we've sent a reset link. Check your email and follow the instructions.
+                  </p>
+                  <p className="mt-2 text-xs text-ovacare-gray">
+                    Didn't receive it? Check your spam folder or try again in a few minutes.
+                  </p>
+                  <GradientButton
+                    className="mt-6 w-full justify-center"
+                    onClick={() => { setShowForgotPassword(false); setFpSuccess(false); setFpError(null) }}
+                  >
+                    Back to Sign In
+                  </GradientButton>
+                </div>
+              ) : (
+                <form onSubmit={handleForgotPassword}>
+                  <h3 className="text-xl font-bold text-ovacare-navy">Forgot your password?</h3>
+                  <p className="mt-1 mb-5 text-sm text-ovacare-gray">
+                    Enter your account email and we'll send you a reset link.
+                  </p>
+
+                  {fpError && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                    >
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      {fpError}
+                    </motion.div>
+                  )}
+
+                  <label className="mb-1 block text-sm font-medium text-ovacare-navy">Email address</label>
+                  <div className="relative mb-5">
+                    <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="email"
+                      value={fpEmail}
+                      onChange={(e) => setFpEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      autoFocus
+                      className="block w-full rounded-2xl border border-gray-200 bg-white/70 py-2 pl-12 pr-4 text-ovacare-navy outline-none transition focus:border-transparent focus:ring-2 focus:ring-ovacare-purple"
+                    />
+                  </div>
+
+                  <GradientButton className="w-full justify-center py-2.5" type="submit" disabled={fpLoading}>
+                    {fpLoading ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : 'Send Reset Link'}
+                  </GradientButton>
+
+                  <button
+                    type="button"
+                    onClick={() => { setShowForgotPassword(false); setFpError(null) }}
+                    className="mt-3 w-full text-center text-sm text-ovacare-gray transition hover:text-ovacare-navy"
+                  >
+                    Back to Sign In
+                  </button>
+                </form>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

@@ -6,12 +6,15 @@ import random
 
 from .gradcam_utils import GradCAMExplainer
 
-# Path to the trained PCOS model (TFLite version for lower memory footprint)
+# TFLite model for fast inference
 MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'pcod_training', 'outputs', 'checkpoints', 'best_model_phase3.tflite')
+# Full Keras (.h5) model for Grad-CAM (requires gradients, TFLite cannot do this)
+H5_MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'pcod_training', 'outputs', 'checkpoints', 'best_model_phase3.h5')
 
 # Global variable to store loaded model
 _loaded_model = None
 _loaded_explainer = None
+_loaded_keras_model = None  # Full Keras model used only for Grad-CAM
 CLASSIFICATION_THRESHOLD = 0.7
 
 def _download_model_from_hf(model_path: Path) -> bool:
@@ -89,8 +92,32 @@ def load_classification_model():
 
 
 def load_gradcam_explainer() -> Optional[GradCAMExplainer]:
-    """Load a Grad-CAM explainer (Disabled for TFLite since it lacks gradients)."""
-    return None
+    """
+    Load a Grad-CAM explainer backed by the full Keras (.h5) model.
+    TFLite doesn't support gradient computation, so we keep the .h5 model
+    loaded separately just for visualisation.  It is cached globally so it
+    is only loaded once.
+    """
+    global _loaded_keras_model, _loaded_explainer
+
+    if _loaded_explainer is not None:
+        return _loaded_explainer
+
+    h5_path = Path(H5_MODEL_PATH)
+    if not h5_path.exists():
+        print(f"[GradCAM] .h5 model not found at {h5_path} — Grad-CAM disabled.")
+        return None
+
+    try:
+        import tensorflow as tf
+        print(f"[GradCAM] Loading Keras model for Grad-CAM from: {h5_path}")
+        _loaded_keras_model = tf.keras.models.load_model(str(h5_path), compile=False)
+        _loaded_explainer = GradCAMExplainer(_loaded_keras_model)
+        print(f"[GradCAM] Explainer ready — target layer: {_loaded_explainer.layer_name}")
+        return _loaded_explainer
+    except Exception as exc:
+        print(f"[GradCAM] Failed to load Keras model for Grad-CAM: {exc}")
+        return None
 
 def classify_ultrasound(image: np.ndarray, original_image_path: Optional[str] = None) -> Dict[str, Any]:
     """

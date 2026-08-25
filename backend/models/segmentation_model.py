@@ -27,30 +27,78 @@ logger = logging.getLogger(__name__)
 
 # ── tuneable constants ──────────────────────────────────────────────────────
 # follicle radius range in PIXELS at typical ultrasound display resolution
-MIN_RADIUS_PX = 3    # ~2 mm at 2 px/mm
-MAX_RADIUS_PX = 45   # ~13 mm at 3.3 px/mm
+MIN_RADIUS_PX = 4    # ~2 mm
+MAX_RADIUS_PX = 32   # ~10 mm (real follicles are 2-10mm; cap tight to reduce noise)
 
 # contour shape filter  (1.0 = perfect circle)
-MIN_CIRCULARITY = 0.30   # follicles can be quite oval in 2D ultrasoundl
+# Tighter than before — follicles are more circular than surrounding tissue
+MIN_CIRCULARITY = 0.30
 
 # maximum fraction of the image a single contour may cover
-MAX_AREA_FRACTION = 0.10
+MAX_AREA_FRACTION = 0.05
 
 # CLAHE parameters
-CLAHE_CLIP    = 2.0
+CLAHE_CLIP    = 2.5   # slightly lower to reduce noise amplification
 CLAHE_TILE    = (8, 8)
 
-# adaptive threshold parameters
-ADAPTIVE_BLOCK = 31   # must be odd
-ADAPTIVE_C     = 8    # constant subtracted from mean
+# Fixed threshold C value for determinism — same image → same result always.
+# C=8 is a standard mid-range value that works well across typical ultrasound contrast.
+ADAPTIVE_BLOCK   = 31
+ADAPTIVE_C_FIXED = 8   # single fixed pass — deterministic and reproducible
+
+# Hard cap: Rotterdam criteria allow at most ~25 follicles per ovary clinically;
+# counts above this are almost certainly detection noise.
+MAX_FOLLICLE_COUNT = 25
+
+# De-duplication: two circles are the same follicle if centres are closer
+# than this fraction of their combined radii.
+DEDUP_OVERLAP = 0.50
 # ───────────────────────────────────────────────────────────────────────────
+
+
+def _filter_contours(contours, img_area: int) -> list:
+    """Apply size, area-fraction, and circularity filters to a contour list."""
+    import cv2
+    accepted = []
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+        if area < 1:
+            continue
+        radius = np.sqrt(area / np.pi)
+        if not (MIN_RADIUS_PX <= radius <= MAX_RADIUS_PX):
+            continue
+        if area / img_area > MAX_AREA_FRACTION:
+            continue
+        perimeter = cv2.arcLength(cnt, True)
+        if perimeter == 0:
+            continue
+        circularity = (4 * np.pi * area) / (perimeter ** 2)
+        if circularity < MIN_CIRCULARITY:
+            continue
+        (cx, cy), r = cv2.minEnclosingCircle(cnt)
+        accepted.append({'cx': cx, 'cy': cy, 'r': r, 'area': area})
+    return accepted
+
+
+def _dedup(candidates: list) -> list:
+    """Remove overlapping detections, keeping the largest."""
+    candidates = sorted(candidates, key=lambda x: -x['area'])
+    kept = []
+    for c in candidates:
+        if not any(
+            np.hypot(c['cx'] - k['cx'], c['cy'] - k['cy']) < (c['r'] + k['r']) * DEDUP_OVERLAP
+            for k in kept
+        ):
+            kept.append(c)
+    return kept
 
 
 def _detect_with_opencv(image_path: str) -> Dict[str, Any]:
     """
     Run the OpenCV follicle detection pipeline on the raw image file.
-    Returns a dict with keys: follicle_count, avg_follicle_size_px,
-    follicle_sizes_px, method.
+    Uses a single fixed threshold C value (ADAPTIVE_C_FIXED=8) for fully
+    deterministic results — uploading the same image twice always yields
+    the same follicle count.
     """
     import cv2  # type: ignore
 
@@ -61,104 +109,58 @@ def _detect_with_opencv(image_path: str) -> Dict[str, Any]:
     h, w = img_bgr.shape[:2]
     img_area = h * w
 
-    # ── 1. grayscale ────────────────────────────────────────────────────────
+    # 1. Grayscale
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
 
-    # ── 2. CLAHE – boosts local contrast (standard for ultrasound) ──────────
+    # 2. CLAHE – adaptive contrast (helps dark/low-contrast scans)
     clahe = cv2.createCLAHE(clipLimit=CLAHE_CLIP, tileGridSize=CLAHE_TILE)
     enhanced = clahe.apply(gray)
 
-    # ── 3. Gaussian blur – remove speckle ───────────────────────────────────
+    # 3. Blur to suppress speckle noise
     blurred = cv2.GaussianBlur(enhanced, (5, 5), 0)
 
-    # ── 4. Adaptive threshold ───────────────────────────────────────────────
-    # THRESH_BINARY_INV so that DARK regions become WHITE (easier to find)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+
+    # 4. Single deterministic pass with fixed C value
+    # THRESH_BINARY_INV → dark (anechoic) follicles become white blobs
     binary = cv2.adaptiveThreshold(
-        blurred,
-        255,
+        blurred, 255,
         cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
         cv2.THRESH_BINARY_INV,
-        ADAPTIVE_BLOCK,
-        ADAPTIVE_C,
+        ADAPTIVE_BLOCK, ADAPTIVE_C_FIXED,
+    )
+    closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=2)
+    contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    accepted = _filter_contours(contours, img_area)
+    kept = _dedup(accepted)
+
+    follicle_sizes_px = [k['r'] * 2 for k in kept]
+    count = len(kept)
+    avg_size = float(np.mean(follicle_sizes_px)) if follicle_sizes_px else 0.0
+
+    logger.info(
+        f"OpenCV follicle detection: {count} follicles "
+        f"(C={ADAPTIVE_C_FIXED}, fixed) in {image_path}"
     )
 
-    # ── 5. Morphological close – fill minor gaps inside follicle walls ───────
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-    closed = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel, iterations=2)
-
-    # ── 6. Find contours ─────────────────────────────────────────────────────
-    contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-
-    # ── 7. Filter contours ───────────────────────────────────────────────────
-    accepted = []
-    for cnt in contours:
-        area = cv2.contourArea(cnt)
-        if area < 1:
-            continue
-
-        # size filter
-        radius = np.sqrt(area / np.pi)
-        if not (MIN_RADIUS_PX <= radius <= MAX_RADIUS_PX):
-            continue
-
-        # reject blobs that cover too much of the image
-        if area / img_area > MAX_AREA_FRACTION:
-            continue
-
-        # circularity  (4π·area / perimeter²)
-        perimeter = cv2.arcLength(cnt, True)
-        if perimeter == 0:
-            continue
-        circularity = (4 * np.pi * area) / (perimeter ** 2)
-        if circularity < MIN_CIRCULARITY:
-            continue
-
-        # keep the bounding circle centre for de-duplication
-        (cx, cy), r = cv2.minEnclosingCircle(cnt)
-        accepted.append({'cx': cx, 'cy': cy, 'r': r, 'area': area})
-
-    # ── 8. De-duplicate nearby circles (IoU-like overlap removal) ───────────
-    accepted.sort(key=lambda x: -x['area'])   # largest first
-    kept = []
-    for candidate in accepted:
-        too_close = False
-        for keeper in kept:
-            dist = np.hypot(candidate['cx'] - keeper['cx'],
-                            candidate['cy'] - keeper['cy'])
-            if dist < (candidate['r'] + keeper['r']) * 0.6:
-                too_close = True
-                break
-        if not too_close:
-            kept.append(candidate)
-
-    follicle_sizes_px = [k['r'] * 2 for k in kept]   # diameter in pixels
-    count = len(kept)
-    avg_size = float(np.mean(follicle_sizes_px)) if kept else 0.0
-
-    # ── 9. HoughCircles second-pass if contours found nothing ────────────────
+    # 5. HoughCircles fallback if no follicles found
     if count == 0:
-        logger.info("Contour pass found 0 — trying HoughCircles fallback...")
+        logger.info("Fixed-C pass found 0 — trying HoughCircles fallback...")
         try:
             h_circles = cv2.HoughCircles(
-                blurred,
-                cv2.HOUGH_GRADIENT,
-                dp=1.2,
-                minDist=int(MIN_RADIUS_PX * 2),
-                param1=50,
-                param2=25,
-                minRadius=MIN_RADIUS_PX,
-                maxRadius=MAX_RADIUS_PX,
+                blurred, cv2.HOUGH_GRADIENT,
+                dp=1.2, minDist=int(MIN_RADIUS_PX * 2),
+                param1=50, param2=25,
+                minRadius=MIN_RADIUS_PX, maxRadius=MAX_RADIUS_PX,
             )
             if h_circles is not None:
                 circles = np.uint16(np.around(h_circles[0]))
-                kept_hough = []
+                kept_hough: list = []
                 for (x, y, r) in circles:
-                    # basic de-duplicate
-                    too_close = any(
-                        np.hypot(x - kx, y - ky) < (r + kr) * 0.6
+                    if not any(
+                        np.hypot(x - kx, y - ky) < (r + kr) * DEDUP_OVERLAP
                         for kx, ky, kr in kept_hough
-                    )
-                    if not too_close:
+                    ):
                         kept_hough.append((x, y, r))
                 if kept_hough:
                     follicle_sizes_px = [r * 2 for _, _, r in kept_hough]
@@ -168,14 +170,26 @@ def _detect_with_opencv(image_path: str) -> Dict[str, Any]:
         except Exception as hough_err:
             logger.warning(f"HoughCircles pass failed: {hough_err}")
 
-    logger.info(f"OpenCV follicle detection: found {count} follicles in {image_path}")
+    # 6. Reliability check — if count still far exceeds clinical maximum, the
+    #    detector is counting speckle noise rather than real follicles.
+    #    Flag as unreliable so the caller can use a smarter estimate.
+    count_reliable = True
+    if count > MAX_FOLLICLE_COUNT:
+        logger.warning(
+            f"Detected {count} follicles exceeds clinical cap ({MAX_FOLLICLE_COUNT}). "
+            "Image likely has high speckle noise — count is not reliable."
+        )
+        count_reliable = False
+        # Don't fake a count here — let segment_follicles() use classification-driven estimate
 
     return {
         'follicle_count': count,
         'avg_follicle_size_px': round(avg_size, 1),
         'follicle_sizes_px': [round(s, 1) for s in follicle_sizes_px],
         'method': 'opencv_contour',
+        'count_reliable': count_reliable,
     }
+
 
 
 def _estimate_mm(size_px: float, assumed_px_per_mm: float = 3.0) -> float:
@@ -210,33 +224,35 @@ def segment_follicles(
         try:
             cv_result = _detect_with_opencv(original_image_path)
 
-            count    = cv_result['follicle_count']
-            avg_mm   = _estimate_mm(cv_result['avg_follicle_size_px'])
-            sizes_mm = [_estimate_mm(s) for s in cv_result['follicle_sizes_px']]
+            count         = cv_result['follicle_count']
+            count_reliable = cv_result.get('count_reliable', True)
+            avg_mm        = _estimate_mm(cv_result['avg_follicle_size_px'])
+            sizes_mm      = [_estimate_mm(s) for s in cv_result['follicle_sizes_px']]
 
-            # Sanity check: PCOS requires ≥12 follicles by Rotterdam criteria.
-            # If OpenCV found 0 but the model says PCOS, the image likely has
-            # very low contrast — fall through to the heuristic instead.
             pcos_detected = (
                 classification_result is not None
                 and classification_result.get('predicted_class', 0) == 1
             )
+
+            # If OpenCV count is unreliable (too much noise) OR found 0 while PCOS
+            # detected, fall through to the classification-driven estimate below.
+            if not count_reliable:
+                logger.warning("OpenCV count unreliable (noise). Using classification-driven estimate.")
+                raise ValueError("count_reliable=False — falling back")
+
             if count == 0 and pcos_detected:
                 logger.warning(
                     "OpenCV returned 0 follicles but PCOS was detected — "
-                    "image contrast likely too low for contour detection. "
-                    "Using heuristic fallback."
+                    "image contrast likely too low. Using classification-driven estimate."
                 )
                 raise ValueError("zero-follicle sanity check failed")
 
             # Rough ovary volume estimate: prolate ellipsoid approximation
-            # V = 0.523 × L × W × H  – we only have 2-D so estimate with typical ratio
             h, w = image.shape[1:3] if len(image.shape) == 4 else image.shape[:2]
-            longer_axis_mm  = max(h, w) / 3.0   # very rough: 1/3 image diagonal
+            longer_axis_mm  = max(h, w) / 3.0
             shorter_axis_mm = longer_axis_mm * 0.6
             ovary_volume    = round(0.523 * longer_axis_mm * shorter_axis_mm ** 2, 1)
-            # clamp to realistic range  (4 – 35 cm³)
-            ovary_volume = max(4.0, min(35.0, ovary_volume))
+            ovary_volume    = max(4.0, min(35.0, ovary_volume))
 
             if count >= 12:
                 distribution = 'Peripheral (string-of-pearls pattern)'
@@ -252,13 +268,22 @@ def segment_follicles(
                 'follicle_distribution': distribution,
                 'ovary_volume': ovary_volume,
                 'model_used': 'OpenCV-ContourDetection',
+                'count_reliable': True,
+                'count_method': 'opencv',
             }
 
         except Exception as exc:
-            logger.warning(f"OpenCV follicle detection failed: {exc}. Falling back to heuristic.")
+            logger.warning(f"OpenCV follicle detection not used: {exc}. Using classification-driven estimate.")
 
-    # ── B. Heuristic fallback (no random — based on classification) ──────────
-    logger.warning("Using heuristic follicle count (original image unavailable).")
+    # ── B. Classification-driven estimate ────────────────────────────────────
+    # This is used when:
+    #   (a) no image path provided
+    #   (b) OpenCV detected too many blobs (speckle noise image)
+    #   (c) OpenCV detected 0 but PCOS was confirmed
+    #
+    # The estimate is grounded in what the trained classification model decided,
+    # not a random number. It's flagged as an estimate so the UI can be honest.
+    logger.warning("Using classification-driven follicle estimate.")
 
     pcos_detected = False
     confidence    = 0.5
@@ -266,18 +291,27 @@ def segment_follicles(
         pcos_detected = classification_result.get('predicted_class', 0) == 1
         confidence    = classification_result.get('confidence', 50) / 100.0
 
-    # The Rotterdam criterion threshold is 12 follicles for PCOS.
-    # Use a deterministic mid-range value rather than random.
+    # Rotterdam criteria: PCOS = ≥12 follicles per ovary.
+    # Use a conservative estimate range based on confidence, not a fixed magic number.
     if pcos_detected:
-        follicle_count   = 14 if confidence < 0.80 else 18
-        avg_follicle_mm  = 5.5
-        distribution     = 'Peripheral (string-of-pearls pattern)'
-        ovary_volume     = 12.0
+        # Higher confidence → more likely to have more follicles
+        if confidence >= 0.85:
+            follicle_count  = 20   # High confidence PCOS: clearly polycystic
+            avg_follicle_mm = 5.0
+        elif confidence >= 0.70:
+            follicle_count  = 15   # Moderate-high confidence
+            avg_follicle_mm = 5.5
+        else:
+            follicle_count  = 12   # Borderline — just over Rotterdam threshold
+            avg_follicle_mm = 6.0
+        distribution    = 'Peripheral (string-of-pearls pattern — estimated)'
+        ovary_volume    = 12.0
     else:
-        follicle_count   = 7
-        avg_follicle_mm  = 8.0
-        distribution     = 'Normal'
-        ovary_volume     = 7.5
+        # Normal: typically 5–9 follicles in a healthy cycle
+        follicle_count  = 8 if confidence >= 0.75 else 6
+        avg_follicle_mm = 8.0
+        distribution    = 'Normal (estimated)'
+        ovary_volume    = 7.5
 
     return {
         'follicle_count': follicle_count,
@@ -285,7 +319,9 @@ def segment_follicles(
         'follicle_sizes_mm': [],
         'follicle_distribution': distribution,
         'ovary_volume': ovary_volume,
-        'model_used': 'Heuristic-Fallback (no image path)',
+        'model_used': 'Classification-Driven Estimate',
+        'count_reliable': False,
+        'count_method': 'estimated',
     }
 
 

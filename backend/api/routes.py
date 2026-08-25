@@ -87,6 +87,8 @@ def upload_scan():
             'diagnosis': classification_result['diagnosis'],
             'confidence': classification_result['confidence'],
             'follicleCount': segmentation_result['follicle_count'],
+            'follicleCountReliable': segmentation_result.get('count_reliable', True),
+            'follicleCountMethod': segmentation_result.get('count_method', 'opencv'),
             'avgFollicleSize': segmentation_result.get('avg_follicle_size', 0),
             'follicleDistribution': segmentation_result.get('follicle_distribution', 'Unknown'),
             'severity': classification_result['severity'],

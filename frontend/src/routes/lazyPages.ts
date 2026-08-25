@@ -80,3 +80,12 @@ export const ProfilePage = lazy(
       '../pages/ProfilePage'
     ).then((m) => ({ default: m.ProfilePage }))
 )
+
+export const ResetPasswordPage = lazy(
+  () =>
+    import(
+      /* webpackChunkName: "page-reset-password" */
+      /* webpackMode: "lazy" */
+      '../pages/ResetPasswordPage'
+    ).then((m) => ({ default: m.ResetPasswordPage }))
+)

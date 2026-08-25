@@ -268,7 +268,9 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
     }
   }, [])
 
-  const sourceDoctors: ApiDoctor[] = doctors.length ? doctors : (doctorsLoadError ? [] : fallbackDoctors)
+  // Only show fallback doctors after loading is complete and there was an error (not while still loading).
+  // This prevents fallback doctors (with numeric ids instead of MongoDB _id) from being bookable.
+  const sourceDoctors: ApiDoctor[] = doctors.length ? doctors : (loadingDoctors ? [] : doctorsLoadError ? [] : fallbackDoctors)
 
   const filteredDoctors = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
@@ -681,9 +683,9 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                     </button>
                   </div>
 
-                  {bookingType ? (
+                  {bookingType && selectedDoctor._id ? (
                     <Link
-                      to={`/booking/${doctorKey(selectedDoctor)}`}
+                      to={`/booking/${selectedDoctor._id}`}
                       state={{ consultationType: bookingType }}
                       className="block w-full"
                     >
@@ -926,15 +928,21 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
 
                       {/* Quick Actions */}
                       <div className="flex gap-2">
-                        <Link
-                          to={`/booking/${doctorKey(doctor)}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="flex-1"
-                        >
-                          <span className="flex w-full justify-center py-2 bg-ovacare-purple/10 text-ovacare-purple rounded-lg text-sm font-medium hover:bg-ovacare-purple/20 transition-colors">
+                        {doctor._id ? (
+                          <Link
+                            to={`/booking/${doctor._id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex-1"
+                          >
+                            <span className="flex w-full justify-center py-2 bg-ovacare-purple/10 text-ovacare-purple rounded-lg text-sm font-medium hover:bg-ovacare-purple/20 transition-colors">
+                              {t('doctors.doctorCard.bookConsultation')}
+                            </span>
+                          </Link>
+                        ) : (
+                          <span className="flex-1 flex w-full justify-center py-2 bg-gray-100 text-gray-400 rounded-lg text-sm font-medium cursor-not-allowed">
                             {t('doctors.doctorCard.bookConsultation')}
                           </span>
-                        </Link>
+                        )}
                         <button className="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
                           <MessageSquare className="w-4 h-4 text-ovacare-gray" />
                         </button>
