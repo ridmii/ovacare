@@ -1,44 +1,85 @@
-# OvaCare Installation Guide
+# OvaCare
 
-This project includes both a TypeScript/Node.js backend and a Python Flask backend, along with a React frontend.
+OvaCare is an AI-powered platform for Polycystic Ovary Syndrome (PCOS) detection and management. It provides a comprehensive ecosystem including AI ultrasound analysis, doctor bookings, educational resources, and user profiles.
+
+## Architecture
+
+The project consists of three main components:
+- **Frontend**: React (TypeScript) with Tailwind CSS and Framer Motion.
+- **Node.js Backend**: Express API for user authentication, doctor bookings, and MongoDB data management.
+- **Flask AI Backend**: Python API powered by TensorFlow and OpenCV for ultrasound analysis and Grad-CAM generation.
+
+## Features
+
+- **AI Ultrasound Analysis**: Upload ultrasound scans to receive automated PCOS diagnosis, confidence scores, follicle count estimates, and ovarian volume.
+- **Explainable AI (Grad-CAM)**: Heatmap overlays show exactly which parts of the ultrasound the AI focused on to make its diagnosis.
+- **Doctor Bookings**: Browse a directory of specialized doctors and book appointments.
+- **Secure Authentication**: Email/password login with secure password resets via email, plus Google OAuth integration.
+- **Education Hub**: Curated articles and resources about PCOS management.
 
 ## Prerequisites
 
-- Node.js (v16 or higher)
-- Python (v3.8 or higher)
-- pip (Python package manager)
+- Node.js (v18 or higher)
+- Python (v3.9 or higher)
+- MongoDB (Local instance or Atlas URI)
+- Git
 
-## Installation Steps
+## Installation & Setup
 
-### 1. Frontend Setup (React)
+### 1. Clone the repository
+```bash
+git clone https://github.com/ridmii/ovacare.git
+cd ovacare
+```
 
+### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
-npm start
+```
+Create a `.env` file in the `frontend` directory:
+```env
+REACT_APP_API_URL=http://127.0.0.1:5000
+REACT_APP_FLASK_API_URL=http://127.0.0.1:5001
+REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id
 ```
 
-The frontend will run on http://localhost:3000
+Start the frontend development server:
+```bash
+npm start
+```
+*Runs on http://localhost:3000*
 
-### 2. TypeScript Backend Setup (Node.js)
-
+### 3. Node.js Backend Setup (API & Auth)
 ```bash
 cd backend
 npm install
-npm run dev
+```
+Create a `.env` file in the `backend` directory:
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/ovacare
+JWT_SECRET=your_jwt_secret
+FRONTEND_URL=http://localhost:3000
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email@gmail.com
+SMTP_PASSWORD=your_app_password
+SMTP_FROM=your_email@gmail.com
 ```
 
-The TypeScript backend will run on http://localhost:8000
+Start the Node server:
+```bash
+npm run dev
+```
+*Runs on http://localhost:5000*
 
-### 3. Python Backend Setup (Flask)
+### 4. Flask Backend Setup (AI Models)
+Open a new terminal in the `backend` directory.
 
 ```bash
-cd backend
-
-# Create virtual environment (recommended)
+# Create and activate virtual environment
 python -m venv venv
-
-# Activate virtual environment
 # Windows:
 venv\Scripts\activate
 # Mac/Linux:
@@ -46,83 +87,31 @@ source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
-
-# Run the Python backend
-python app.py
 ```
 
-The Python backend will run on http://localhost:5000
+Start the Flask server:
+```bash
+python app.py
+```
+*Runs on http://127.0.0.1:5001*
+
+## AI Model Details
+
+The AI pipeline is located in `backend/models/`:
+- **Classification (`classification_model.py`)**: Uses an EfficientNetB4 model (converted to TFLite) to classify images as Normal or PCOS.
+- **Segmentation (`segmentation_model.py`)**: Uses OpenCV adaptive thresholding and morphological operations to detect and count follicles. Falls back to a classification-driven estimate for noisy images.
+- **Grad-CAM (`gradcam_utils.py`)**: Uses a full Keras `.h5` model with a persistent `tf.GradientTape` to compute gradients and generate heatmaps showing the model's region of interest.
 
 ## Project Structure
 
 ```
 ovacare/
-├── frontend/           # React TypeScript frontend
-├── backend/           # Dual backend setup
-│   ├── src/          # TypeScript/Node.js backend
-│   ├── api/          # Python Flask API
-│   ├── models/       # AI/ML models
-│   └── utils/        # Utility functions
-└── models/           # ML model storage
+├── frontend/           # React TypeScript frontend (Pages, Components, Context)
+├── backend/            # Dual backend setup
+│   ├── api/            # Python Flask Routes (Upload, Analyze)
+│   ├── models/         # Python AI logic & Mongoose Schemas (User, Doctor)
+│   ├── routes/         # Express Routes (Auth, Doctors, Bookings)
+│   ├── services/       # Email services
+│   ├── server.js       # Node.js entry point
+│   └── app.py          # Flask entry point
 ```
-
-## Available Scripts
-
-### Frontend
-- `npm start` - Run development server
-- `npm build` - Build for production
-- `npm test` - Run tests
-
-### TypeScript Backend
-- `npm run dev` - Run development server with hot reload
-- `npm run build` - Build TypeScript
-- `npm start` - Run compiled JavaScript
-
-### Python Backend
-- `python app.py` - Run Flask development server
-
-## API Endpoints
-
-### TypeScript Backend (Port 8000)
-- `GET /` - API information
-- `GET /health` - Health check
-- `POST /api/upload` - Upload ultrasound scan
-- `GET /api/doctors` - Get doctors list
-
-### Python Backend (Port 5000)
-- `GET /health` - Health check
-- `POST /api/upload` - Upload and analyze scan
-- `GET /api/doctors` - Get doctors list
-- `POST /api/analyze` - Analyze existing upload
-
-## Troubleshooting
-
-### Python Dependencies
-If you encounter import errors for packages like `cv2`, `flask`, etc., ensure you have installed the requirements:
-
-```bash
-pip install opencv-python pillow flask flask-cors numpy scikit-learn tensorflow
-```
-
-### Node Dependencies
-If you encounter Node.js dependency issues:
-
-```bash
-cd frontend
-npm install --legacy-peer-deps
-
-cd ../backend
-npm install
-```
-
-### Common Issues
-1. **Port conflicts**: Make sure ports 3000, 5000, and 8000 are available
-2. **Virtual environment**: Always activate your Python virtual environment before running Flask
-3. **Path issues**: Ensure you're in the correct directory when running commands
-
-## Development Notes
-
-- The AI models are currently mock implementations for demo purposes
-- Replace mock data with actual database connections in production
-- Add proper authentication and security measures before deployment
-- Consider using environment variables for configuration
