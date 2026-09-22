@@ -1,4 +1,12 @@
-import React, { useState } from 'react'
+import React, { useState, Suspense, lazy } from 'react'
+import { OvaryErrorBoundary } from '../components/OvaryComparison/OvaryErrorBoundary'
+
+const OvaryComparison = lazy(
+  () =>
+    import('../components/OvaryComparison/OvaryComparison').then((m) => ({
+      default: m.OvaryComparison,
+    }))
+)
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import html2pdf from 'html2pdf.js'
@@ -409,6 +417,38 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                 <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-sm text-blue-800">{t('education.overview.diagnosisNote')}</p>
                 </div>
+              </GlassCard>
+
+              {/* 3D Ovary Comparison */}
+              <GlassCard className="p-6">
+                <h3 className="text-xl font-bold text-ovacare-navy mb-1">
+                  Healthy Ovary vs PCOS Ovary
+                </h3>
+                <p className="text-sm text-ovacare-gray mb-4">
+                  An interactive 3D illustration showing how a healthy ovary and a PCOS ovary differ.
+                </p>
+                <OvaryErrorBoundary>
+                  <Suspense
+                    fallback={
+                      <div
+                        style={{
+                          minHeight: '260px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: '#14172b',
+                          borderRadius: '14px',
+                          color: '#94a3b8',
+                          fontSize: '14px',
+                        }}
+                      >
+                        Loading 3D model…
+                      </div>
+                    }
+                  >
+                    <OvaryComparison />
+                  </Suspense>
+                </OvaryErrorBoundary>
               </GlassCard>
 
               {/* Educational Videos */}
