@@ -1,6 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Activity, User, LogOut, ChevronDown, UserCircle2, ChevronRight, Home, Sparkles, BookOpen, Stethoscope } from 'lucide-react'
+import {
+  Menu,
+  X,
+  Activity,
+  User,
+  LogOut,
+  ChevronDown,
+  UserCircle2,
+  ChevronRight,
+  Home,
+  Sparkles,
+  BookOpen,
+  Stethoscope,
+  ArrowRight,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { GradientButton } from './GradientButton'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -20,24 +34,6 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
 
-  // Apply actual CSS blur to the rest of the page for guaranteed effect
-  useEffect(() => {
-    const main = document.querySelector('main')
-    const footer = document.querySelector('footer')
-    if (isMobileMenuOpen) {
-      if (main) { main.style.filter = 'blur(8px)'; main.style.transition = 'filter 0.3s' }
-      if (footer) { footer.style.filter = 'blur(8px)'; footer.style.transition = 'filter 0.3s' }
-    } else {
-      if (main) main.style.filter = 'none'
-      if (footer) footer.style.filter = 'none'
-    }
-    return () => {
-      if (main) main.style.filter = 'none'
-      if (footer) footer.style.filter = 'none'
-    }
-  }, [isMobileMenuOpen])
-
-  // Close dropdown on outside click
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
@@ -48,22 +44,28 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
+  // Close mobile menu on escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false)
+        setIsProfileOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   const navLinks = [
-    { name: t('navbar.home'), id: 'home', icon: <Home className="w-5 h-5" /> },
-    { name: t('navbar.aiScan'), id: 'scan', icon: <Sparkles className="w-5 h-5" /> },
-    { name: t('navbar.education'), id: 'education', icon: <BookOpen className="w-5 h-5" /> },
-    { name: t('navbar.doctors'), id: 'doctors', icon: <Stethoscope className="w-5 h-5" /> },
+    { name: t('navbar.home'), id: 'home', icon: <Home className="h-4 w-4" /> },
+    { name: t('navbar.aiScan'), id: 'scan', icon: <Sparkles className="h-4 w-4" /> },
+    { name: t('navbar.education'), id: 'education', icon: <BookOpen className="h-4 w-4" /> },
+    { name: t('navbar.doctors'), id: 'doctors', icon: <Stethoscope className="h-4 w-4" /> },
   ]
 
-  // Build avatar URL: prefer uploaded profileImage, then Google avatar, else null
   const avatarUrl = user?.profileImage
     ? `${API_BASE}/${user.profileImage}`
     : user?.avatar || null
-
-  // Initials fallback (kept for accessibility title only)
-  const initials = user?.name
-    ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
-    : ''
 
   function handleSignOut() {
     logout()
@@ -72,70 +74,87 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
   }
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/70 backdrop-blur-xl border-b border-white/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-
-          {/* Logo */}
-          <div
-            className="flex-shrink-0 flex items-center cursor-pointer"
-            onClick={() => setActivePage('home')}
-          >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-ovacare-purple to-ovacare-deep flex items-center justify-center mr-3 shadow-lg">
-              <Activity className="text-white w-6 h-6" />
-            </div>
-            <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-ovacare-navy to-ovacare-purple">
-              OvaCare
-            </span>
+    <header className="sticky top-0 z-50 w-full border-b border-[#302B43] bg-[#12111E]/90 backdrop-blur-xl">
+      <nav
+        className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[180px_1fr_auto] lg:px-8"
+        aria-label="Primary Navigation"
+      >
+        {/* Logo */}
+        <button
+          type="button"
+          className="group flex flex-shrink-0 items-center gap-3 justify-self-start focus:outline-none"
+          onClick={() => setActivePage('home')}
+        >
+          <div className="ovacare-gradient-bg flex h-10 w-10 items-center justify-center rounded-xl shadow-[0_6px_20px_-4px_rgba(144,139,250,0.5)] transition-transform duration-200 group-hover:scale-105">
+            <Activity className="h-5 w-5 text-[#12111E]" strokeWidth={2.5} />
           </div>
+          <span className="font-heading text-xl font-extrabold tracking-tight text-[#F4F0FA] whitespace-nowrap">
+            Ova<span className="ovacare-gradient-text">Care</span>
+          </span>
+        </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
+        {/* Desktop Nav Links */}
+        <div className="hidden items-center gap-1 justify-self-center rounded-full border border-[#302B43]/80 bg-[#171524] p-1 lg:flex">
+          {navLinks.map((link) => {
+            const isActive = activePage === link.id
+            return (
               <button
                 key={link.id}
+                type="button"
                 onClick={() => setActivePage(link.id)}
-                className={`relative px-1 py-2 text-sm font-medium transition-colors duration-200 ${
-                  activePage === link.id ? 'text-ovacare-purple' : 'text-ovacare-gray hover:text-ovacare-navy'
+                className={`nav-pill-item relative flex min-h-[38px] items-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200 ${
+                  isActive ? 'text-[#F4F0FA]' : 'text-[#B8B1CC] hover:text-[#F4F0FA]'
                 }`}
               >
-                {link.name}
-                {activePage === link.id && (
+                {isActive && (
                   <motion.div
-                    layoutId="navbar-indicator"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-ovacare-purple rounded-full"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    layoutId="navbar-active-pill"
+                    className="absolute inset-0 rounded-full border border-[#908BFA]/35 bg-[#242037]"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                   />
                 )}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  {isActive && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#908BFA]" />}
+                  {link.name}
+                </span>
               </button>
-            ))}
+            )
+          })}
+        </div>
 
-            <LanguageSwitcher />
+        {/* Desktop Right Actions */}
+        <div className="hidden shrink-0 items-center gap-2.5 justify-self-end lg:flex">
+          <LanguageSwitcher />
 
-            {/* Auth section */}
-            {isLoggedIn ? (
+          {isLoggedIn ? (
+            <div className="flex items-center gap-2.5">
+              <GradientButton size="sm" className="h-10 whitespace-nowrap" onClick={() => setActivePage('scan')}>
+                {t('navbar.startScan')}
+              </GradientButton>
+
               <div className="relative" ref={profileRef}>
                 <button
+                  type="button"
                   onClick={() => setIsProfileOpen((o) => !o)}
-                  className="flex items-center gap-2 rounded-full border border-white/60 bg-white/70 pl-1 pr-3 py-1 shadow-sm hover:shadow-md transition group"
+                  className="flex h-10 items-center gap-2 rounded-full border border-[#302B43] bg-[#1C192B] pl-1 pr-3 transition hover:border-[#908BFA]/60"
+                  aria-expanded={isProfileOpen}
+                  aria-label={t('navbar.userMenu')}
                 >
-                  {/* Avatar */}
-                  <div className="h-8 w-8 rounded-full overflow-hidden bg-gradient-to-br from-ovacare-purple to-ovacare-deep flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  <div className="ovacare-gradient-bg flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[#12111E]">
                     {avatarUrl ? (
                       <img src={avatarUrl} alt={user?.name} className="h-full w-full object-cover" />
                     ) : (
-                      <UserCircle2 className="h-6 w-6 text-white/90" />
+                      <UserCircle2 className="h-5 w-5 text-[#12111E]" />
                     )}
                   </div>
-                  <span className="text-sm font-medium text-ovacare-navy max-w-[120px] truncate">
+                  <span className="max-w-[96px] truncate text-sm font-medium text-[#F4F0FA]">
                     {user?.name?.split(' ')[0]}
                   </span>
                   <ChevronDown
-                    className={`h-4 w-4 text-ovacare-gray transition-transform ${isProfileOpen ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 text-[#888197] transition-transform ${isProfileOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
-                {/* Dropdown */}
                 <AnimatePresence>
                   {isProfileOpen && (
                     <motion.div
@@ -143,153 +162,210 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.97 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-2 w-52 rounded-2xl border border-white/60 bg-white/90 backdrop-blur-xl shadow-xl overflow-hidden"
+                      className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-[#302B43] bg-[#1C192B] shadow-2xl"
                     >
-                      {/* User info header */}
-                      <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="text-sm font-semibold text-ovacare-navy truncate">{user?.name}</p>
-                        <p className="text-xs text-ovacare-gray truncate">{user?.email}</p>
+                      <div className="border-b border-[#302B43] bg-[#171524] px-4 py-3">
+                        <p className="truncate text-sm font-semibold text-[#F4F0FA]">{user?.name}</p>
+                        <p className="truncate text-xs text-[#888197]">{user?.email}</p>
                       </div>
                       <div className="p-1.5">
                         <button
-                          onClick={() => { setActivePage('profile'); setIsProfileOpen(false) }}
-                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-ovacare-navy hover:bg-ovacare-purple/10 hover:text-ovacare-purple transition"
+                          type="button"
+                          onClick={() => {
+                            setActivePage('profile')
+                            setIsProfileOpen(false)
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#F4F0FA] transition hover:bg-[#242037] hover:text-[#908BFA]"
                         >
-                          <User className="h-4 w-4" />
-                          My Profile
+                          <User className="h-4 w-4 shrink-0 text-[#908BFA]" />
+                          <span>{t('navbar.myProfileDashboard')}</span>
                         </button>
                         <button
+                          type="button"
                           onClick={handleSignOut}
-                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition"
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#F17F91] transition hover:bg-[#F17F91]/10"
                         >
-                          <LogOut className="h-4 w-4" />
-                          Sign Out
+                          <LogOut className="h-4 w-4 shrink-0" />
+                          <span>{t('navbar.signOut')}</span>
                         </button>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
-            ) : (
-              <GradientButton size="sm" onClick={() => setActivePage('signup')}>
-                Sign up
-              </GradientButton>
-            )}
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center gap-3">
-            {isLoggedIn && (
-              <div
-                className="h-9 w-9 rounded-full overflow-hidden bg-gradient-to-br from-ovacare-purple to-ovacare-deep flex items-center justify-center text-white text-xs font-bold cursor-pointer"
-                onClick={() => { setActivePage('profile'); setIsMobileMenuOpen(false) }}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActivePage('login')}
+                className="flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-[#B8B1CC] transition hover:bg-[#1C192B] hover:text-[#F4F0FA]"
               >
-                {avatarUrl ? (
-                  <img src={avatarUrl} alt={user?.name} className="h-full w-full object-cover" />
-                ) : (
-                  <UserCircle2 className="h-6 w-6 text-white/90" />
-                )}
-              </div>
-            )}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 rounded-md text-ovacare-gray hover:text-ovacare-navy focus:outline-none"
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
+                {t('navbar.login')}
+              </button>
+              <GradientButton size="sm" className="h-10 whitespace-nowrap" onClick={() => setActivePage('signup')}>
+                {t('navbar.signup')}
+              </GradientButton>
+            </div>
+          )}
         </div>
-      </div>
 
-      {/* Mobile Menu */}
+        {/* Mobile / Tablet Right Controls */}
+        <div className="flex items-center gap-2.5 lg:hidden">
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => {
+                setActivePage('profile')
+                setIsMobileMenuOpen(false)
+              }}
+              aria-label={t('navbar.myProfileDashboard')}
+              className="ovacare-gradient-bg flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[#12111E]"
+            >
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={user?.name} className="h-full w-full object-cover" />
+              ) : (
+                <UserCircle2 className="h-5 w-5 text-[#12111E]" />
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#302B43] bg-[#1C192B] text-[#F4F0FA] transition hover:border-[#908BFA]/60"
+            aria-label={isMobileMenuOpen ? t('navbar.closeMenu') : t('navbar.openMenu')}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <React.Fragment key="mobile-menu-wrapper">
-            {/* Backdrop */}
-            {/* Invisible Backdrop (just for clicking to close) */}
+          <>
             <motion.div
               key="mobile-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden fixed inset-0 top-[80px] bg-transparent z-40"
+              className="fixed inset-0 top-20 z-40 bg-[#12111E]/75 backdrop-blur-sm lg:hidden"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            
-            {/* Menu */}
+
             <motion.div
               key="mobile-menu"
-              initial={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
+              exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }}
-              className="md:hidden absolute top-full left-0 w-full bg-white/40 backdrop-blur-xl border-b border-white/20 shadow-xl z-50"
+              className="absolute left-0 top-full z-50 w-full border-b border-[#302B43] bg-[#171524] shadow-2xl lg:hidden"
             >
-            <div className="px-4 pt-4 pb-6 space-y-3">
-              {navLinks.map((link) => (
-                <button
-                  key={link.id}
-                  onClick={() => { setActivePage(link.id); setIsMobileMenuOpen(false) }}
-                  className={`group flex items-center justify-between w-full text-left px-4 py-4 rounded-2xl text-base font-semibold transition-all duration-300 ${
-                    activePage === link.id
-                      ? 'bg-ovacare-purple/10 text-ovacare-purple shadow-sm'
-                      : 'text-ovacare-gray hover:bg-white/40 hover:text-ovacare-navy hover:shadow-sm hover:translate-x-2'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={`${activePage === link.id ? 'text-ovacare-purple' : 'text-ovacare-gray group-hover:text-ovacare-purple'} transition-colors duration-300`}>
-                      {link.icon}
-                    </span>
-                    {link.name}
-                  </div>
-                  <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${activePage === link.id ? 'translate-x-1' : 'group-hover:translate-x-1 opacity-50 group-hover:opacity-100'}`} />
-                </button>
-              ))}
-
-              <div className="py-1">
-                <LanguageSwitcher />
-              </div>
-
-              <div className="pt-3 mt-2 border-t border-white/20 space-y-3">
-                {isLoggedIn ? (
-                  <>
+              <div className="space-y-2 px-4 pb-6 pt-4">
+                {navLinks.map((link) => {
+                  const isActive = activePage === link.id
+                  return (
                     <button
-                      onClick={() => { setActivePage('profile'); setIsMobileMenuOpen(false) }}
-                      className="group flex w-full justify-between items-center px-4 py-4 rounded-2xl text-base font-semibold text-ovacare-navy hover:bg-white/40 transition-all duration-300 hover:shadow-sm hover:translate-x-2"
+                      key={link.id}
+                      type="button"
+                      onClick={() => {
+                        setActivePage(link.id)
+                        setIsMobileMenuOpen(false)
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-medium transition-colors ${
+                        isActive
+                          ? 'border border-[#908BFA]/35 bg-[#242037] text-[#F4F0FA]'
+                          : 'text-[#B8B1CC] hover:bg-[#1C192B] hover:text-[#F4F0FA]'
+                      }`}
                     >
                       <div className="flex items-center gap-3">
-                        <User className="h-5 w-5 text-ovacare-purple group-hover:scale-110 transition-transform duration-300" />
-                        My Profile
+                        <span className={isActive ? 'text-[#908BFA]' : 'text-[#888197]'}>
+                          {link.icon}
+                        </span>
+                        {link.name}
                       </div>
-                      <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
+                      <ChevronRight className="h-4 w-4 text-[#888197]" />
                     </button>
-                    <button
-                      onClick={() => { handleSignOut(); setIsMobileMenuOpen(false) }}
-                      className="group flex w-full justify-between items-center px-4 py-4 rounded-2xl text-base font-semibold text-red-600 hover:bg-red-500/10 transition-all duration-300 hover:shadow-sm hover:translate-x-2"
-                    >
-                      <div className="flex items-center gap-3">
-                        <LogOut className="h-5 w-5 group-hover:scale-110 transition-transform duration-300" />
-                        Sign Out
-                      </div>
-                      <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300" />
-                    </button>
-                  </>
-                ) : (
-                  <GradientButton
-                    className="w-full py-4 text-lg rounded-2xl shadow-lg shadow-ovacare-purple/20 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                    onClick={() => { setActivePage('signup'); setIsMobileMenuOpen(false) }}
-                  >
-                    Sign up
-                  </GradientButton>
-                )}
-              </div>
+                  )
+                })}
 
-            </div>
-          </motion.div>
-          </React.Fragment>
+                <div className="py-2">
+                  <LanguageSwitcher />
+                </div>
+
+                <div className="space-y-2.5 border-t border-[#302B43] pt-4">
+                  {isLoggedIn ? (
+                    <>
+                      <GradientButton
+                        className="w-full"
+                        onClick={() => {
+                          setActivePage('scan')
+                          setIsMobileMenuOpen(false)
+                        }}
+                      >
+                        {t('navbar.startScan', { defaultValue: 'Start Scan' })}
+                        <ArrowRight className="h-4 w-4" />
+                      </GradientButton>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivePage('profile')
+                          setIsMobileMenuOpen(false)
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl border border-[#302B43] bg-[#1C192B] px-4 py-3.5 text-sm font-semibold text-[#F4F0FA]"
+                      >
+                        <span className="flex items-center gap-3">
+                          <User className="h-4 w-4 text-[#908BFA]" />
+                          {t('navbar.myProfileDashboard')}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-[#888197]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleSignOut()
+                          setIsMobileMenuOpen(false)
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl border border-[#F17F91]/25 bg-[#F17F91]/10 px-4 py-3.5 text-sm font-semibold text-[#F17F91]"
+                      >
+                        <span className="flex items-center gap-3">
+                          <LogOut className="h-4 w-4" />
+                          {t('navbar.signOut')}
+                        </span>
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      <GradientButton
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => {
+                          setActivePage('login')
+                          setIsMobileMenuOpen(false)
+                        }}
+                      >
+                        {t('navbar.login')}
+                      </GradientButton>
+                      <GradientButton
+                        className="w-full"
+                        onClick={() => {
+                          setActivePage('signup')
+                          setIsMobileMenuOpen(false)
+                        }}
+                      >
+                        {t('navbar.signup')}
+                      </GradientButton>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   )
 }

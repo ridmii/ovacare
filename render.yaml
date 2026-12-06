@@ -1,0 +1,37 @@
+# Render Blueprint for OvaCare Frontend (Static Site)
+# Existing backend services on Render are preserved untouched;
+# connect this blueprint or configure the Static Site in Render Dashboard
+# with REACT_APP_API_URL and REACT_APP_FLASK_API pointing to your existing Render backend URL(s).
+
+services:
+  - type: web
+    name: ovacare-frontend
+    runtime: static
+    branch: develop
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: build
+    pullRequestPreviewsEnabled: true
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: CI
+        value: "false"
+      - key: REACT_APP_API_URL
+        sync: false
+      - key: REACT_APP_FLASK_API
+        sync: false
+      - key: REACT_APP_GOOGLE_CLIENT_ID
+        sync: false

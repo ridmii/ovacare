@@ -4,6 +4,8 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { deepMerge, cloneTranslation } from './i18n/deepMerge';
 import { siOverrides } from './i18n/locales/siOverrides';
 import { taOverrides } from './i18n/locales/taOverrides';
+import { redesignEn, redesignSi, redesignTa } from './i18n/locales/redesignTranslations';
+import { auditTranslations } from './i18n/checkTranslations';
 
 // Define translations inline to avoid import issues
 const enTranslation = {
@@ -915,11 +917,37 @@ const enTranslation = {
       },
 };
 
+const mergedEn = deepMerge(
+  cloneTranslation(enTranslation) as Record<string, any>,
+  redesignEn as Record<string, any>
+);
+const mergedSi = deepMerge(
+  deepMerge(cloneTranslation(mergedEn) as Record<string, any>, siOverrides as Record<string, any>),
+  redesignSi as Record<string, any>
+);
+const mergedTa = deepMerge(
+  deepMerge(cloneTranslation(mergedEn) as Record<string, any>, taOverrides as Record<string, any>),
+  redesignTa as Record<string, any>
+);
+
+// Development completeness audit against canonical English keys
+auditTranslations(mergedEn as Record<string, unknown>, {
+  si: deepMerge(cloneTranslation(siOverrides) as Record<string, any>, redesignSi as Record<string, any>) as Record<string, unknown>,
+  ta: deepMerge(cloneTranslation(taOverrides) as Record<string, any>, redesignTa as Record<string, any>) as Record<string, unknown>,
+});
+
 const resources = {
-  en: { translation: enTranslation },
-  si: { translation: deepMerge(cloneTranslation(enTranslation), siOverrides) },
-  ta: { translation: deepMerge(cloneTranslation(enTranslation), taOverrides) },
+  en: { translation: mergedEn },
+  si: { translation: mergedSi },
+  ta: { translation: mergedTa },
 };
+
+function applyDocumentLocale(lng: string) {
+  const code = (lng || 'en').split('-')[0];
+  const validCode = ['en', 'si', 'ta'].includes(code) ? code : 'en';
+  document.documentElement.lang = validCode;
+  document.documentElement.dir = 'ltr';
+}
 
 i18n
   .use(LanguageDetector)
@@ -951,17 +979,24 @@ i18n
     resources
   });
 
-// Save language changes to localStorage and load saved language on init
+// Sync document lang & dir immediately on init and restore persisted language
 const savedLanguage = localStorage.getItem('ovacare-language')?.split('-')[0];
 if (savedLanguage && ['en', 'si', 'ta'].includes(savedLanguage)) {
-  i18n.changeLanguage(savedLanguage);
+  if (i18n.language !== savedLanguage) {
+    i18n.changeLanguage(savedLanguage);
+  }
+  applyDocumentLocale(savedLanguage);
+} else {
+  applyDocumentLocale(i18n.resolvedLanguage || i18n.language || 'en');
 }
 
-// Save language changes to localStorage
+// Persist language changes to localStorage and sync html[lang] + dir
 i18n.on('languageChanged', (lng) => {
-  const code = lng.split('-')[0];
-  localStorage.setItem('ovacare-language', code);
-  document.documentElement.lang = code;
+  const code = (lng || 'en').split('-')[0];
+  if (['en', 'si', 'ta'].includes(code)) {
+    localStorage.setItem('ovacare-language', code);
+  }
+  applyDocumentLocale(code);
 });
 
 export default i18n;

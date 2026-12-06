@@ -8,6 +8,7 @@ import {
   Linkedin,
   Mail,
   Loader2,
+  ShieldCheck,
 } from 'lucide-react'
 import { WhatsAppIcon } from './WhatsAppIcon'
 
@@ -93,22 +94,29 @@ export function Footer({ setActivePage }: FooterProps) {
   ]
 
   return (
-    <footer className="bg-white border-t border-gray-200 pt-16 pb-8 relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-ovacare-purple via-ovacare-pink to-ovacare-coral" />
+    <footer className="relative overflow-hidden border-t border-[#302B43] bg-[#171524] pb-10 pt-16">
+      <div className="ovacare-gradient-bg absolute left-0 right-0 top-0 h-[2px] opacity-80" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-12">
-          <div className="col-span-2 md:col-span-1">
-            <div className="flex items-center mb-4">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ovacare-purple to-ovacare-deep flex items-center justify-center mr-2">
-                <Activity className="text-white w-5 h-5" />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-4 lg:gap-12">
+          {/* Brand */}
+          <div className="md:col-span-1">
+            <button
+              type="button"
+              onClick={() => setActivePage('home')}
+              className="mb-4 flex items-center gap-2.5 focus:outline-none"
+            >
+              <div className="ovacare-gradient-bg flex h-9 w-9 items-center justify-center rounded-xl">
+                <Activity className="h-5 w-5 text-[#12111E]" strokeWidth={2.5} />
               </div>
-              <span className="text-xl font-bold text-ovacare-navy">OvaCare</span>
-            </div>
-            <p className="text-ovacare-gray text-sm leading-relaxed mb-6">
+              <span className="font-heading text-xl font-extrabold text-[#F4F0FA]">
+                Ova<span className="ovacare-gradient-text">Care</span>
+              </span>
+            </button>
+            <p className="mb-6 text-sm leading-relaxed text-[#B8B1CC]">
               {t('footer.description')}
             </p>
-            <div className="flex space-x-4">
+            <div className="flex items-center gap-2.5">
               {socialLinks.map(({ Icon, href, label, external }) => (
                 <a
                   key={label}
@@ -116,16 +124,17 @@ export function Footer({ setActivePage }: FooterProps) {
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
                   aria-label={label}
-                  className="text-gray-400 hover:text-ovacare-purple transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#302B43] bg-[#1C192B] text-[#888197] transition hover:border-[#908BFA]/50 hover:text-[#908BFA]"
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="h-4 w-4" />
                 </a>
               ))}
             </div>
           </div>
 
+          {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-bold text-ovacare-navy uppercase tracking-wider mb-4">
+            <h3 className="mb-4 font-heading text-xs font-bold uppercase tracking-wider text-[#F4F0FA]">
               {t('footer.quickLinks')}
             </h3>
             <ul className="space-y-3">
@@ -137,8 +146,9 @@ export function Footer({ setActivePage }: FooterProps) {
               ].map((item) => (
                 <li key={item.id}>
                   <button
+                    type="button"
                     onClick={() => setActivePage(item.id)}
-                    className="text-ovacare-gray hover:text-ovacare-purple text-sm transition-colors"
+                    className="text-sm text-[#B8B1CC] transition-colors hover:text-[#908BFA]"
                   >
                     {item.name}
                   </button>
@@ -147,21 +157,21 @@ export function Footer({ setActivePage }: FooterProps) {
             </ul>
           </div>
 
+          {/* Resources / Legal */}
           <div>
-            <h3 className="text-sm font-bold text-ovacare-navy uppercase tracking-wider mb-4">
+            <h3 className="mb-4 font-heading text-xs font-bold uppercase tracking-wider text-[#F4F0FA]">
               {t('footer.contact')}
             </h3>
             <ul className="space-y-3">
               {[
-                { name: t('footer.aboutUs'), href: '#' },
-                { name: t('footer.careers'), href: '#' },
-                { name: t('footer.privacyPolicy'), href: '#' },
-                { name: t('footer.termsOfService'), href: '#' },
+                { name: t('footer.aboutUs'), href: '#trust-privacy' },
+                { name: t('footer.privacyPolicy'), href: '#trust-privacy' },
+                { name: t('footer.termsOfService'), href: '#trust-privacy' },
               ].map((item) => (
                 <li key={item.name}>
                   <a
                     href={item.href}
-                    className="text-ovacare-gray hover:text-ovacare-purple text-sm transition-colors"
+                    className="text-sm text-[#B8B1CC] transition-colors hover:text-[#908BFA]"
                   >
                     {item.name}
                   </a>
@@ -170,55 +180,64 @@ export function Footer({ setActivePage }: FooterProps) {
             </ul>
           </div>
 
-          <div className="col-span-2 md:col-span-1">
-            <h3 className="text-sm font-bold text-ovacare-navy uppercase tracking-wider mb-4">
+          {/* Newsletter */}
+          <div>
+            <h3 className="mb-4 font-heading text-xs font-bold uppercase tracking-wider text-[#F4F0FA]">
               {t('footer.followUs')}
             </h3>
-            <p className="text-ovacare-gray text-sm mb-4">
+            <p className="mb-4 text-sm text-[#B8B1CC]">
               {t('footer.newsletterDescription')}
             </p>
-            <form onSubmit={handleNewsletterSubmit} className="space-y-2">
-              <div className="flex">
+            <form onSubmit={handleNewsletterSubmit} className="space-y-2.5">
+              <div className="flex overflow-hidden rounded-xl border border-[#302B43] bg-[#1C192B] focus-within:border-[#908BFA]">
                 <input
                   type="email"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder={t('footer.newsletterPlaceholder')}
                   disabled={subscribing}
-                  className="flex-1 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-ovacare-purple focus:border-transparent text-sm disabled:opacity-60"
+                  className="w-full flex-1 bg-transparent px-3.5 py-2.5 text-sm text-[#F4F0FA] placeholder-[#888197] focus:outline-none disabled:opacity-60"
                   aria-label={t('footer.newsletterPlaceholder')}
                 />
                 <button
                   type="submit"
                   disabled={subscribing}
-                  className="bg-ovacare-purple text-white px-4 py-2 rounded-r-lg hover:bg-ovacare-deep transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="ovacare-gradient-bg flex items-center justify-center px-4 text-[#12111E] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                   aria-label={t('footer.newsletterSubscribe')}
                 >
                   {subscribing ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Mail className="w-4 h-4" />
+                    <Mail className="h-4 w-4" />
                   )}
                 </button>
               </div>
               {subscribeMessage && (
-                <p className="text-sm text-green-600">{subscribeMessage}</p>
+                <p className="text-xs font-medium text-[#58C995]">{subscribeMessage}</p>
               )}
               {subscribeError && (
-                <p className="text-sm text-red-600">{subscribeError}</p>
+                <p className="text-xs font-medium text-[#F17F91]">{subscribeError}</p>
               )}
             </form>
           </div>
         </div>
 
-        <div className="border-t border-gray-100 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 text-sm mb-4 md:mb-0">
-            © {new Date().getFullYear()} OvaCare Health Inc. {t('footer.allRightsReserved')}
-          </p>
-          <div className="flex space-x-6">
-            <span className="text-gray-400 text-xs">{t('home.compliance.hipaa')}</span>
-            <span className="text-gray-400 text-xs">{t('home.compliance.fda')}</span>
-            <span className="text-gray-400 text-xs">{t('home.compliance.encryption')}</span>
+        {/* Clinical Disclaimer & Copyright */}
+        <div className="border-t border-[#302B43] pt-8">
+          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-[#302B43] bg-[#1C192B]/70 p-4 text-xs leading-relaxed text-[#888197]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#908BFA]" />
+            <p>{t('footer.clinicalDisclaimer')}</p>
+          </div>
+
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <p className="text-xs text-[#888197]">
+              © {new Date().getFullYear()} OvaCare. {t('footer.allRightsReserved')}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-[#888197]">
+              <span>{t('footer.encryptedUploads')}</span>
+              <span>{t('footer.userControlledDeletion')}</span>
+              <span>{t('footer.decisionSupportOnly')}</span>
+            </div>
           </div>
         </div>
       </div>

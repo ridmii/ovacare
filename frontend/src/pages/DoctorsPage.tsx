@@ -421,7 +421,7 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                 </div>
 
                 {formMessage ? (
-                  <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800">
+                  <div className="mb-4 rounded-xl border border-[#58C995]/35 bg-[#58C995]/10 p-4 text-sm text-[#58C995]">
                     {formMessage}
                   </div>
                 ) : (
@@ -429,29 +429,29 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                     {isSpecialist ? (
                       <>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.specialistMatch.yourName')}
                           </label>
                           <input
                             type="text"
                             value={specialistForm.submitterName}
                             onChange={(e) => setSpecialistForm({ ...specialistForm, submitterName: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.specialistMatch.yourEmail')}
                           </label>
                           <input
                             type="email"
                             value={specialistForm.submitterEmail}
                             onChange={(e) => setSpecialistForm({ ...specialistForm, submitterEmail: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.specialistMatch.doctorName')} *
                           </label>
                           <input
@@ -459,11 +459,11 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             required
                             value={specialistForm.doctorName}
                             onChange={(e) => setSpecialistForm({ ...specialistForm, doctorName: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.specialistMatch.specialty')} *
                           </label>
                           <input
@@ -471,11 +471,11 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             required
                             value={specialistForm.specialty}
                             onChange={(e) => setSpecialistForm({ ...specialistForm, specialty: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.specialistMatch.location')} *
                           </label>
                           <input
@@ -483,11 +483,11 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             required
                             value={specialistForm.location}
                             onChange={(e) => setSpecialistForm({ ...specialistForm, location: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.specialistMatch.details')}
                           </label>
                           <textarea
@@ -495,14 +495,14 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             value={specialistForm.details}
                             onChange={(e) => setSpecialistForm({ ...specialistForm, details: e.target.value })}
                             placeholder={t('doctors.forms.specialistMatch.detailsPlaceholder')}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                       </>
                     ) : (
                       <>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.providerNetwork.name')} *
                           </label>
                           <input
@@ -510,11 +510,11 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             required
                             value={providerForm.name}
                             onChange={(e) => setProviderForm({ ...providerForm, name: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.providerNetwork.specialty')} *
                           </label>
                           <input
@@ -522,11 +522,11 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             required
                             value={providerForm.specialty}
                             onChange={(e) => setProviderForm({ ...providerForm, specialty: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.providerNetwork.description')} *
                           </label>
                           <textarea
@@ -535,36 +535,36 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             value={providerForm.description}
                             onChange={(e) => setProviderForm({ ...providerForm, description: e.target.value })}
                             placeholder={t('doctors.forms.providerNetwork.descriptionPlaceholder')}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.providerNetwork.email')}
                           </label>
                           <input
                             type="email"
                             value={providerForm.email}
                             onChange={(e) => setProviderForm({ ...providerForm, email: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-ovacare-navy mb-1">
+                          <label className="mb-1 block text-sm font-medium text-[#F4F0FA]">
                             {t('doctors.forms.providerNetwork.phone')}
                           </label>
                           <input
                             type="tel"
                             value={providerForm.phone}
                             onChange={(e) => setProviderForm({ ...providerForm, phone: e.target.value })}
-                            className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                            className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
                           />
                         </div>
                       </>
                     )}
 
                     {formError && (
-                      <p className="text-sm text-red-600">{formError}</p>
+                      <p className="text-sm text-[#F17F91]">{formError}</p>
                     )}
 
                     <GradientButton type="submit" size="lg" className="w-full" disabled={formSubmitting}>
@@ -662,23 +662,23 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                     <button
                       type="button"
                       onClick={() => setBookingType('video')}
-                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors ${bookingType === 'video'
-                        ? 'border-ovacare-purple bg-ovacare-purple/10 text-ovacare-purple'
-                        : 'border-gray-200 text-ovacare-gray hover:border-ovacare-purple/40 hover:text-ovacare-navy'
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${bookingType === 'video'
+                        ? 'border-[#908BFA] bg-[#908BFA]/15 text-[#F4F0FA]'
+                        : 'border-[#302B43] bg-[#171524] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
                         }`}
                     >
-                      <Video className="w-4 h-4 shrink-0" />
+                      <Video className="h-4 w-4 shrink-0" />
                       {t('doctors.booking.videoConsultation')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setBookingType('in_person')}
-                      className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors ${bookingType === 'in_person'
-                        ? 'border-ovacare-purple bg-ovacare-purple/10 text-ovacare-purple'
-                        : 'border-gray-200 text-ovacare-gray hover:border-ovacare-purple/40 hover:text-ovacare-navy'
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${bookingType === 'in_person'
+                        ? 'border-[#908BFA] bg-[#908BFA]/15 text-[#F4F0FA]'
+                        : 'border-[#302B43] bg-[#171524] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
                         }`}
                     >
-                      <MapPin className="w-4 h-4 shrink-0" />
+                      <MapPin className="h-4 w-4 shrink-0" />
                       {t('doctors.booking.inPersonAppointment')}
                     </button>
                   </div>
@@ -702,13 +702,13 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                   )}
                 </div>
 
-                <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    <span className="text-sm font-medium text-green-800">{t('doctors.booking.sameDayBooking', { defaultValue: 'Same-Day Booking' })}</span>
+                <div className="mt-6 rounded-xl border border-[#58C995]/30 bg-[#58C995]/10 p-4">
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-[#58C995]" />
+                    <span className="text-sm font-semibold text-[#58C995]">{t('doctorsRedesign.demoSchedulingTitle')}</span>
                   </div>
-                  <p className="text-xs text-green-700">
-                    {t('doctors.booking.sameDayNote', { defaultValue: 'If available today, you can book appointments up to 2 hours in advance.' })}
+                  <p className="text-xs leading-relaxed text-[#B8B1CC]">
+                    {t('doctorsRedesign.demoSchedulingNote')}
                   </p>
                 </div>
               </GlassCard>
@@ -727,45 +727,51 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
         animate={{ opacity: 1, y: 0 }}
       >
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold text-ovacare-navy mb-4">
+        <div className="mb-10 text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#302B43] bg-[#1C192B] px-4 py-1.5 text-xs font-semibold text-[#908BFA]">
+            <Stethoscope className="h-3.5 w-3.5" />
+            {t('doctorsRedesign.directoryBadge')}
+          </div>
+          <h1 className="font-heading text-3xl font-extrabold text-[#F4F0FA] sm:text-4xl lg:text-5xl">
             {t('doctors.pageTitle')}
           </h1>
-          <p className="text-lg text-ovacare-gray max-w-2xl mx-auto">
+          <p className="mx-auto mt-3 max-w-2xl text-base text-[#B8B1CC] sm:text-lg">
             {t('doctors.pageSubtitle')}
           </p>
         </div>
 
-        {/* Warning Banner */}
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-8 text-amber-800 text-sm text-center">
-          <strong>Note:</strong>This website was developed as part of my Undergraduate Research Project. The doctor availability, dates, and appointment times shown are mocked for research and demonstration purposes and will be updated in a future version. However, the doctor details are accurate and can be verified through Doc990, where you can also search for the doctors and make bookings.
-
+        {/* Demonstration Data Notice */}
+        <div className="mb-8 rounded-2xl border border-[#F3BE73]/35 bg-[#F3BE73]/10 p-4 text-center text-xs leading-relaxed text-[#B8B1CC] sm:text-sm">
+          <strong className="text-[#F3BE73]">{t('doctorsRedesign.demoNoticeLabel')}</strong>{' '}
+          {t('doctorsRedesign.demoNoticeBody')}
         </div>
 
         {/* Search & Filters */}
-        <GlassCard className="p-6 mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <GlassCard className="mb-8 p-5 sm:p-6" elevated>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Search */}
-            <div className="lg:col-span-4 relative">
-              <Search className="absolute left-3 top-3 w-5 h-5 text-ovacare-gray" />
+            <div className="relative lg:col-span-4">
+              <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#888197]" />
               <input
                 type="text"
                 placeholder={t('doctors.list.searchByNameOrSpecialty')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                aria-label="Search doctors by name or specialty"
+                className="w-full rounded-xl border border-[#302B43] bg-[#171524] py-3 pl-10 pr-4 text-sm text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
               />
             </div>
 
             {/* Location */}
-            <div className="lg:col-span-3 relative">
-              <MapPin className="absolute left-3 top-3 w-5 h-5 text-ovacare-gray" />
+            <div className="relative lg:col-span-3">
+              <MapPin className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#888197]" />
               <input
                 type="text"
                 placeholder={t('doctors.list.locationPlaceholder')}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                aria-label="Filter doctors by location"
+                className="w-full rounded-xl border border-[#302B43] bg-[#171524] py-3 pl-10 pr-4 text-sm text-[#F4F0FA] placeholder-[#888197] focus:border-[#908BFA] focus:outline-none"
               />
             </div>
 
@@ -774,10 +780,11 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
               <select
                 value={selectedSpecialty}
                 onChange={(e) => setSelectedSpecialty(e.target.value)}
-                className="w-full px-4 py-3 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                aria-label="Filter by specialty"
+                className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-3 text-sm text-[#F4F0FA] focus:border-[#908BFA] focus:outline-none"
               >
                 {specialties.map((specialty) => (
-                  <option key={specialty.id} value={specialty.id}>
+                  <option key={specialty.id} value={specialty.id} className="bg-[#1C192B]">
                     {specialty.label}
                   </option>
                 ))}
@@ -786,8 +793,8 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
 
             {/* Search Button */}
             <div className="lg:col-span-2">
-              <GradientButton size="lg" className="w-full">
-                <Search className="w-5 h-5 mr-2" />
+              <GradientButton size="md" className="h-full w-full">
+                <Search className="h-4 w-4" />
                 {t('doctors.list.searchButton')}
               </GradientButton>
             </div>
@@ -795,17 +802,18 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
         </GlassCard>
 
         {/* Specialty Tabs */}
-        <div className="flex flex-wrap gap-2 justify-center mb-8">
+        <div className="mb-8 flex flex-wrap justify-center gap-2">
           {specialties.map((specialty) => (
             <button
               key={specialty.id}
+              type="button"
               onClick={() => setSelectedSpecialty(specialty.id)}
-              className={`px-6 py-3 rounded-full font-medium transition-all duration-200 flex items-center gap-2 ${selectedSpecialty === specialty.id
-                ? 'bg-gradient-to-r from-ovacare-purple to-ovacare-deep text-white shadow-lg'
-                : 'bg-white/50 text-ovacare-navy hover:bg-white/70 border border-gray-200'
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${selectedSpecialty === specialty.id
+                ? 'ovacare-gradient-bg text-[#12111E] shadow-ovacare-glow'
+                : 'border border-[#302B43] bg-[#1C192B] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
                 }`}
             >
-              <specialty.icon className="w-4 h-4" />
+              <specialty.icon className="h-4 w-4" />
               {specialty.label}
             </button>
           ))}
@@ -864,10 +872,10 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                   <select
                     value={filterCity}
                     onChange={(e) => setFilterCity(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-white/50 border border-gray-200 rounded-lg focus:outline-none focus:border-ovacare-purple"
+                    className="w-full rounded-xl border border-[#302B43] bg-[#171524] px-4 py-2.5 text-sm text-[#F4F0FA] focus:border-[#908BFA] focus:outline-none"
                   >
                     {cityOptions.map((city) => (
-                      <option key={city.id} value={city.id}>
+                      <option key={city.id} value={city.id} className="bg-[#1C192B]">
                         {city.label}
                       </option>
                     ))}
@@ -902,29 +910,53 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ delay: i * 0.05, duration: 0.5 }}
               >
-                <GlassCard className="p-6 hover:shadow-lg transition-all duration-300 cursor-pointer"
-                  onClick={() => openDoctorProfile(doctor)}>
+                <GlassCard
+                  className="cursor-pointer p-6 transition-all duration-300"
+                  hover
+                  onClick={() => openDoctorProfile(doctor)}
+                >
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-r from-ovacare-purple to-ovacare-pink flex items-center justify-center text-2xl">
+                    <div className="ovacare-gradient-bg flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-ovacare-glow">
                       {doctor.image || '👩‍⚕️'}
                     </div>
 
                     {/* Main Info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between mb-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1.5 flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="font-bold text-ovacare-navy">{doctor.name}</h3>
-                          <p className="text-sm text-ovacare-purple font-medium">{doctor.specialty}</p>
+                          <h3 className="font-heading text-base font-bold text-[#F4F0FA]">
+                            {doctor.name}
+                          </h3>
+                          <p className="text-sm font-medium text-[#908BFA]">{doctor.specialty}</p>
                         </div>
-                        <ChevronRight className="w-5 h-5 text-ovacare-gray" />
+                        <ChevronRight className="h-5 w-5 shrink-0 text-[#888197]" />
                       </div>
 
-                      {/* Location */}
-                      <div className="flex items-center gap-1 text-xs text-ovacare-gray mb-3">
-                        <MapPin className="w-3 h-3" />
-                        {doctor.location}{doctor.distance ? ` • ${doctor.distance}` : ''}
+                      {/* Location & Experience */}
+                      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#B8B1CC]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 text-[#F18BAF]" />
+                          {doctor.location}
+                        </span>
+                        {doctor.experience && (
+                          <span className="text-[#888197]">• {doctor.experience}</span>
+                        )}
                       </div>
+
+                      {/* Languages */}
+                      {doctor.languages && doctor.languages.length > 0 && (
+                        <div className="mb-4 flex flex-wrap gap-1.5">
+                          {doctor.languages.map((lang) => (
+                            <span
+                              key={lang}
+                              className="rounded-full border border-[#302B43] bg-[#242037] px-2.5 py-0.5 text-[11px] font-medium text-[#B8B1CC]"
+                            >
+                              {lang}
+                            </span>
+                          ))}
+                        </div>
+                      )}
 
                       {/* Quick Actions */}
                       <div className="flex gap-2">
@@ -934,17 +966,21 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                             onClick={(e) => e.stopPropagation()}
                             className="flex-1"
                           >
-                            <span className="flex w-full justify-center py-2 bg-ovacare-purple/10 text-ovacare-purple rounded-lg text-sm font-medium hover:bg-ovacare-purple/20 transition-colors">
+                            <span className="flex w-full justify-center rounded-xl border border-[#908BFA]/35 bg-[#908BFA]/15 py-2 text-sm font-semibold text-[#F4F0FA] transition-colors hover:bg-[#908BFA]/25">
                               {t('doctors.doctorCard.bookConsultation')}
                             </span>
                           </Link>
                         ) : (
-                          <span className="flex-1 flex w-full justify-center py-2 bg-gray-100 text-gray-400 rounded-lg text-sm font-medium cursor-not-allowed">
-                            {t('doctors.doctorCard.bookConsultation')}
+                          <span className="flex flex-1 cursor-not-allowed justify-center rounded-xl border border-[#302B43] bg-[#171524] py-2 text-sm font-medium text-[#888197]">
+                            {t('doctorsRedesign.demoProfile')}
                           </span>
                         )}
-                        <button className="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                          <MessageSquare className="w-4 h-4 text-ovacare-gray" />
+                        <button
+                          type="button"
+                          aria-label={t('doctorsRedesign.viewDoctorDetails')}
+                          className="rounded-xl border border-[#302B43] bg-[#242037] px-3 py-2 text-[#B8B1CC] transition-colors hover:border-[#908BFA]/50 hover:text-[#F4F0FA]"
+                        >
+                          <MessageSquare className="h-4 w-4" />
                         </button>
                       </div>
                     </div>
