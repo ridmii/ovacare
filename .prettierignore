@@ -1,0 +1,9 @@
+node_modules/
+build/
+dist/
+coverage/
+package-lock.json
+venv/
+.venv/
+ml/
+frontend/public/assets/
