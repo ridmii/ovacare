@@ -84,6 +84,7 @@ async function runLocalDataMigration() {
 }
 
 async function start() {
+  let mongoServer = null;
   try {
     await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
     console.log('MongoDB connected');
@@ -91,7 +92,7 @@ async function start() {
     console.warn('Failed to connect to primary MongoDB, attempting to start memory server...');
     try {
       const { MongoMemoryServer } = require('mongodb-memory-server');
-      const mongoServer = await MongoMemoryServer.create();
+      mongoServer = await MongoMemoryServer.create();
       const mongoUri = mongoServer.getUri();
       await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
       console.log(`MongoDB Memory Server connected at ${mongoUri}`);
@@ -227,11 +228,28 @@ async function start() {
       await Doctor.insertMany(fallbackDoctors);
     }
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`OvaCare Booking API running on http://localhost:${PORT}`);
+    });
+
+    server.on('error', async (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(
+          `Port ${PORT} is already in use. Stop the existing process on port ${PORT} or run "npm run restart".`
+        );
+      } else {
+        console.error('Server error:', err);
+      }
+      if (mongoServer) {
+        await mongoServer.stop().catch(() => {});
+      }
+      process.exit(1);
     });
   } catch (err) {
     console.error('Failed to start server:', err);
+    if (mongoServer) {
+      await mongoServer.stop().catch(() => {});
+    }
     process.exit(1);
   }
 }

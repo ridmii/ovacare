@@ -1,46 +1,186 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-main: #12111E;
+  --bg-secondary: #171524;
+  --bg-card: #1C192B;
+  --bg-elevated: #242037;
+  --border-subtle: #302B43;
+  --accent-lavender: #908BFA;
+  --accent-purple: #B18CF5;
+  --accent-pink: #F18BAF;
+  --text-primary: #F4F0FA;
+  --text-secondary: #B8B1CC;
+  --text-muted: #888197;
+  --status-success: #58C995;
+  --status-warning: #F3BE73;
+  --status-error: #F17F91;
+  --ovacare-gradient: linear-gradient(110deg, #908BFA 0%, #B18CF5 55%, #F18BAF 100%);
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --body-line-height: 1.6;
+  --heading-line-height: 1.18;
+  --heading-tracking: -0.02em;
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Centralized Multilingual Typography System (EN / SI / TA)
+   ========================================================================== */
+
+html {
+  background-color: #12111E;
+  color: #F4F0FA;
+  scroll-behavior: smooth;
+  direction: ltr;
+}
+
+html[lang='en'] {
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --body-line-height: 1.6;
+  --heading-line-height: 1.16;
+  --heading-tracking: -0.02em;
+}
+
+html[lang='si'] {
+  --font-body: 'Noto Sans Sinhala', 'Inter', system-ui, sans-serif;
+  --font-heading: 'Noto Sans Sinhala', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --body-line-height: 1.75;
+  --heading-line-height: 1.32;
+  --heading-tracking: 0;
+}
+
+html[lang='ta'] {
+  --font-body: 'Noto Sans Tamil', 'Inter', system-ui, sans-serif;
+  --font-heading: 'Noto Sans Tamil', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --body-line-height: 1.75;
+  --heading-line-height: 1.34;
+  --heading-tracking: 0;
+}
+
+/* Prevent broken conjuncts / diacritics and clipped glyphs in Sinhala & Tamil */
+html[lang='si'] body,
+html[lang='ta'] body {
+  font-feature-settings: normal;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang='si'] *,
+html[lang='ta'] * {
+  letter-spacing: 0 !important;
+}
+
+/* Balanced optical sizing for Sinhala & Tamil nav/buttons/headings */
+html[lang='si'] h1,
+html[lang='ta'] h1 {
+  line-height: var(--heading-line-height);
+}
+
+html[lang='si'] button,
+html[lang='ta'] button,
+html[lang='si'] a,
+html[lang='ta'] a {
+  line-height: 1.45;
+}
+
+/* Slightly compact nav pill text on Sinhala & Tamil to keep header width harmonious */
+html[lang='si'] .nav-pill-item,
+html[lang='ta'] .nav-pill-item {
+  font-size: 0.8125rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-[#12111E] text-[#F4F0FA] antialiased;
+    font-family: var(--font-body);
+    line-height: var(--body-line-height);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    line-height: var(--heading-line-height);
+    letter-spacing: var(--heading-tracking);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #908BFA;
+    outline-offset: 2px;
+  }
+}
+
 @layer utilities {
+  .ovacare-gradient-bg {
+    background: linear-gradient(110deg, #908BFA 0%, #B18CF5 55%, #F18BAF 100%);
+  }
+
+  .ovacare-gradient-text {
+    background: linear-gradient(110deg, #908BFA 0%, #B18CF5 55%, #F18BAF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    /* Extra bottom padding prevents Tamil/Sinhala descender clipping inside gradient spans */
+    padding-bottom: 0.08em;
+    display: inline-block;
+  }
+
   .glass {
-    @apply bg-white/60 backdrop-blur-lg border border-white/20;
+    @apply bg-[#1C192B]/85 backdrop-blur-xl border border-[#302B43];
   }
-  
+
   .glass-card {
-    @apply bg-white/60 backdrop-blur-lg border border-white/30 shadow-lg;
+    @apply bg-[#1C192B] border border-[#302B43] shadow-ovacare-card;
   }
-  
+
+  .surface-elevated {
+    @apply bg-[#242037] border border-[#302B43];
+  }
+
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-ovacare-purple to-ovacare-deep;
+    background: linear-gradient(110deg, #908BFA 0%, #B18CF5 55%, #F18BAF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
-  
+
   .text-gradient-secondary {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-ovacare-pink to-ovacare-coral;
+    background: linear-gradient(110deg, #B18CF5 0%, #F18BAF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
 }
 
-body {
-  @apply bg-ovacare-light text-ovacare-navy font-sans antialiased;
-  overflow-x: hidden;
-}
-
-/* Custom Scrollbar */
+/* Custom Dark Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #12111E;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #302B43;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #463F62;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

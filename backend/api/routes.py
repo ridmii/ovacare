@@ -24,6 +24,7 @@ from services.doctor_forms_store import (
     save_specialist_match_request,
     save_provider_application,
 )
+from services.ovi_chat_service import generate_ovi_reply
 
 api_bp = Blueprint('api', __name__)
 
@@ -594,3 +595,32 @@ def analyze_existing():
     except Exception as e:
         current_app.logger.error(f"Analysis error: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
+
+
+@api_bp.route('/chat', methods=['POST'])
+def ovi_chat():
+    """Gemini-powered conversational endpoint for Ovi, the OvaCare assistant."""
+    try:
+        data = request.get_json(silent=True) or {}
+        message = (data.get('message') or '').strip()
+        language = (data.get('language') or 'en').strip()
+        previous_interaction_id = data.get('previousInteractionId')
+
+        if not message:
+            return jsonify({'success': False, 'error': 'Message is required.'}), 400
+
+        result = generate_ovi_reply(
+            message=message,
+            language=language,
+            previous_interaction_id=previous_interaction_id,
+        )
+        return jsonify({'success': True, **result}), 200
+
+    except ValueError as ve:
+        return jsonify({'success': False, 'error': str(ve)}), 400
+    except RuntimeError as re_err:
+        current_app.logger.warning(f"Ovi chat configuration/runtime issue: {re_err}")
+        return jsonify({'success': False, 'error': str(re_err), 'code': 'GEMINI_UNAVAILABLE'}), 503
+    except Exception as e:
+        current_app.logger.error(f"Ovi chat error: {str(e)}")
+        return jsonify({'success': False, 'error': 'Unable to reach Ovi right now.'}), 500

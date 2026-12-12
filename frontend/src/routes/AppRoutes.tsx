@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { Navbar } from '../components/Navbar'
 import { Footer } from '../components/Footer'
 import { PageLoader } from '../components/PageLoader'
+import { OvaCareChatbot } from '../components/OvaCareChatbot'
 import {
   HomePage,
   ScanPage,
@@ -52,7 +53,7 @@ export function AppRoutes() {
   }
 
   return (
-    <div className="min-h-screen bg-ovacare-light font-sans text-ovacare-navy selection:bg-ovacare-purple/30">
+    <div className="min-h-screen bg-[#12111E] font-sans text-[#F4F0FA] selection:bg-[#908BFA]/30 selection:text-[#F4F0FA]">
       {!isAuthRoute && <Navbar activePage={activePage} setActivePage={setActivePage} />}
 
       <main className="w-full">
@@ -141,6 +142,7 @@ export function AppRoutes() {
       </main>
 
       {!isAuthRoute && <Footer setActivePage={setActivePage} />}
+      {!isAuthRoute && <OvaCareChatbot setActivePage={setActivePage} />}
     </div>
   )
 }

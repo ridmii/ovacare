@@ -48,7 +48,7 @@ function BlogCardImage({
   variant?: 'blog' | 'story'
 }) {
   return (
-    <div className="relative aspect-video overflow-hidden bg-ovacare-purple/10">
+    <div className="relative aspect-video overflow-hidden bg-[#171524]">
       <img
         src={image}
         alt={alt}
@@ -58,11 +58,11 @@ function BlogCardImage({
       <div
         className={`absolute inset-0 bg-gradient-to-t ${
           variant === 'story'
-            ? 'from-green-900/70 via-green-900/20 to-transparent'
-            : 'from-ovacare-navy/70 via-ovacare-navy/20 to-transparent'
+            ? 'from-[#1C192B] via-[#1C192B]/30 to-transparent'
+            : 'from-[#1C192B] via-[#1C192B]/25 to-transparent'
         }`}
       />
-      <span className="absolute bottom-3 left-4 text-xs font-semibold uppercase tracking-wide text-white/95">
+      <span className="absolute bottom-3 left-4 rounded-full border border-[#302B43] bg-[#12111E]/85 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#F4F0FA] backdrop-blur-md">
         {source}
       </span>
     </div>
@@ -304,7 +304,8 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div className="min-h-screen bg-[#12111E] py-14 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <motion.div
         initial={{
           opacity: 0,
@@ -316,29 +317,73 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
         }}
       >
         {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-3xl md:text-4xl font-bold text-ovacare-navy mb-4">
+        <div className="mb-12 text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#302B43] bg-[#1C192B] px-4 py-1.5 text-xs font-semibold text-[#908BFA]">
+            <BookOpen className="h-3.5 w-3.5" />
+            {t('educationRedesign.libraryBadge')}
+          </div>
+          <h1 className="font-heading text-3xl font-extrabold text-[#F4F0FA] sm:text-4xl lg:text-5xl">
             {t('education.pageTitle')}
           </h1>
-          <p className="text-lg text-ovacare-gray max-w-2xl mx-auto">
+          <p className="mx-auto mt-4 max-w-2xl text-base text-[#B8B1CC] sm:text-lg">
             {t('education.pageSubtitle')}
           </p>
         </div>
 
+        {/* Featured Article Banner */}
+        <GlassCard className="mb-10 overflow-hidden p-0" glow>
+          <div className="grid grid-cols-1 items-center lg:grid-cols-12">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#171524] lg:col-span-5 lg:aspect-auto lg:h-full">
+              <img
+                src="/assets/blogs/insomnia.jpg"
+                alt="Featured PCOS guide"
+                className="h-full w-full object-cover opacity-85"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#1C192B]/80 hidden lg:block" />
+            </div>
+            <div className="p-6 sm:p-8 lg:col-span-7">
+              <div className="mb-3 flex flex-wrap items-center gap-2.5">
+                <span className="rounded-full border border-[#908BFA]/35 bg-[#908BFA]/15 px-3 py-1 text-xs font-semibold text-[#908BFA]">
+                  {t('educationRedesign.featuredBadge')}
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs text-[#888197]">
+                  <Clock className="h-3.5 w-3.5" /> {t('educationRedesign.readTimeSixMin')}
+                </span>
+              </div>
+              <h2 className="font-heading text-2xl font-bold text-[#F4F0FA] sm:text-3xl">
+                {t('education.overview.understandingPcos')}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#B8B1CC] sm:text-base">
+                {t('education.overview.introText')}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <GradientButton size="sm" onClick={() => setActiveTab('overview')}>
+                  {t('educationRedesign.readOverview')}
+                  <ChevronRight className="h-4 w-4" />
+                </GradientButton>
+                <GradientButton variant="outline" size="sm" onClick={() => setActiveTab('research')}>
+                  {t('educationRedesign.browseResearch')}
+                </GradientButton>
+              </div>
+            </div>
+          </div>
+        </GlassCard>
+
         {/* Tab Navigation */}
-        <div className="mb-8">
-          <div className="flex flex-wrap gap-2 justify-center">
+        <div className="mb-10">
+          <div className="flex flex-wrap justify-center gap-2">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-6 py-3 rounded-full font-medium transition-all duration-200 flex items-center gap-2 ${
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
                   activeTab === tab.id
-                    ? 'bg-gradient-to-r from-ovacare-purple to-ovacare-deep text-white shadow-lg'
-                    : 'bg-white/50 text-ovacare-navy hover:bg-white/70 border border-gray-200'
+                    ? 'ovacare-gradient-bg text-[#12111E] shadow-ovacare-glow'
+                    : 'border border-[#302B43] bg-[#1C192B] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
                 }`}
               >
-                {iconMap[tab.icon] || <BookOpen className="w-4 h-4" />}
+                {iconMap[tab.icon] || <BookOpen className="h-4 w-4" />}
                 {tab.label}
               </button>
             ))}
@@ -373,28 +418,28 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                     <p className="text-ovacare-gray leading-relaxed">
                       {t('education.overview.introText')}
                     </p>
-                    <div className="bg-ovacare-purple/10 p-4 rounded-lg">
-                      <h4 className="font-bold text-ovacare-navy mb-2">
-                        {t('education.overview.keyStatistics')}
-                      </h4>
-                      <ul className="space-y-1 text-sm">
-                        {(t('education.overview.stats', { returnObjects: true }) as string[]).map((stat, i) => (
-                          <li key={i}>• {stat}</li>
+                      <div className="rounded-xl border border-[#302B43] bg-[#242037] p-4">
+                        <h4 className="mb-2 font-heading font-bold text-[#F4F0FA]">
+                          {t('education.overview.keyStatistics')}
+                        </h4>
+                        <ul className="space-y-1.5 text-sm text-[#B8B1CC]">
+                          {(t('education.overview.stats', { returnObjects: true }) as string[]).map((stat, i) => (
+                            <li key={i}>• {stat}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <h4 className="font-heading font-bold text-[#F4F0FA]">{t('education.overview.commonSymptoms')}</h4>
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {(t('education.overview.symptoms', { returnObjects: true }) as string[]).map((symptom, i) => (
+                          <div key={i} className="flex items-center gap-3 rounded-xl border border-[#302B43] bg-[#171524] p-3 text-[#F4F0FA]">
+                            <div className="h-2 w-2 rounded-full bg-[#908BFA]" />
+                            <span className="text-sm">{symptom}</span>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     </div>
-                  </div>
-                  <div className="space-y-4">
-                    <h4 className="font-bold text-ovacare-navy">{t('education.overview.commonSymptoms')}</h4>
-                    <div className="grid grid-cols-1 gap-3">
-                      {(t('education.overview.symptoms', { returnObjects: true }) as string[]).map((symptom, i) => (
-                        <div key={i} className="flex items-center gap-3 p-3 bg-white/50 rounded-lg">
-                          <div className="w-2 h-2 rounded-full bg-ovacare-purple" />
-                          <span className="text-sm">{symptom}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               </GlassCard>
 
@@ -408,24 +453,24 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                     title: string
                     description: string
                   }>).map((criterion, i) => (
-                    <div key={i} className="p-4 bg-gradient-to-br from-ovacare-purple/5 to-ovacare-pink/5 rounded-lg border border-ovacare-purple/10">
-                      <h4 className="font-bold text-ovacare-navy mb-2">{criterion.title}</h4>
-                      <p className="text-sm text-ovacare-gray">{criterion.description}</p>
+                    <div key={i} className="rounded-xl border border-[#302B43] bg-[#242037] p-5">
+                      <h4 className="mb-2 font-heading font-bold text-[#F4F0FA]">{criterion.title}</h4>
+                      <p className="text-sm leading-relaxed text-[#B8B1CC]">{criterion.description}</p>
                     </div>
                   ))}
                 </div>
-                <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800">{t('education.overview.diagnosisNote')}</p>
+                <div className="mt-6 rounded-xl border border-[#908BFA]/30 bg-[#908BFA]/10 p-4">
+                  <p className="text-sm text-[#F4F0FA]">{t('education.overview.diagnosisNote')}</p>
                 </div>
               </GlassCard>
 
               {/* 3D Ovary Comparison */}
               <GlassCard className="p-6">
-                <h3 className="text-xl font-bold text-ovacare-navy mb-1">
-                  Healthy Ovary vs PCOS Ovary
+                <h3 className="mb-1 font-heading text-xl font-bold text-[#F4F0FA]">
+                  {t('educationRedesign.ovary3dTitle')}
                 </h3>
-                <p className="text-sm text-ovacare-gray mb-4">
-                  An interactive 3D illustration showing how a healthy ovary and a PCOS ovary differ.
+                <p className="mb-4 text-sm text-[#B8B1CC]">
+                  {t('educationRedesign.ovary3dSubtitle')}
                 </p>
                 <OvaryErrorBoundary>
                   <Suspense
@@ -442,7 +487,7 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                           fontSize: '14px',
                         }}
                       >
-                        Loading 3D model…
+                        {t('educationRedesign.loading3d')}
                       </div>
                     }
                   >
@@ -453,7 +498,7 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
 
               {/* Educational Videos */}
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-ovacare-navy">Educational Videos</h3>
+                <h3 className="font-heading text-2xl font-bold text-[#F4F0FA]">{t('educationRedesign.educationalVideos')}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {[
                     {
@@ -515,26 +560,26 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                       keyFoods: string[]
                     }>).map((diet, i) => {
                       const colors = [
-                        'from-green-400 to-green-600',
-                        'from-blue-400 to-blue-600',
-                        'from-purple-400 to-purple-600'
+                        'from-[#58C995] to-[#908BFA]',
+                        'from-[#908BFA] to-[#B18CF5]',
+                        'from-[#B18CF5] to-[#F18BAF]'
                       ];
                       return (
-                      <div key={i} className="bg-white/50 p-6 rounded-xl">
+                      <div key={i} className="rounded-xl border border-[#302B43] bg-[#242037] p-6">
                         <div
-                          className={`w-full h-2 rounded-full bg-gradient-to-r ${colors[i % colors.length]} mb-4`}
+                          className={`mb-4 h-1.5 w-full rounded-full bg-gradient-to-r ${colors[i % colors.length]}`}
                         />
-                        <h3 className="font-bold text-ovacare-navy mb-2">{diet.name}</h3>
-                        <p className="text-sm text-ovacare-gray mb-4">{diet.description}</p>
+                        <h3 className="mb-2 font-heading font-bold text-[#F4F0FA]">{diet.name}</h3>
+                        <p className="mb-4 text-sm text-[#B8B1CC]">{diet.description}</p>
                         <div className="space-y-2">
-                          <p className="text-xs font-medium text-ovacare-purple">
+                          <p className="text-xs font-semibold text-[#908BFA]">
                             {t('education.nutrition.keyFoods')}
                           </p>
-                          <div className="flex flex-wrap gap-1">
+                          <div className="flex flex-wrap gap-1.5">
                             {diet.keyFoods.map((food, fi) => (
                               <span
                                 key={fi}
-                                className="text-xs bg-white/70 px-2 py-1 rounded"
+                                className="rounded-full border border-[#302B43] bg-[#1C192B] px-2.5 py-0.5 text-xs text-[#F4F0FA]"
                               >
                                 {food}
                               </span>
@@ -559,9 +604,9 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                         day: string
                         meal: string
                       }>).map((item, i) => (
-                        <div key={i} className="flex justify-between items-center p-3 bg-white/40 rounded-lg">
-                          <span className="font-medium text-ovacare-navy">{item.day}</span>
-                          <span className="text-sm text-ovacare-gray text-right max-w-[60%]">{item.meal}</span>
+                        <div key={i} className="flex items-center justify-between rounded-xl border border-[#302B43] bg-[#171524] p-3">
+                          <span className="font-medium text-[#F4F0FA]">{item.day}</span>
+                          <span className="max-w-[60%] text-right text-sm text-[#B8B1CC]">{item.meal}</span>
                         </div>
                       ))}
                     </div>
@@ -583,9 +628,9 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                     </h3>
                     <div className="space-y-3">
                       {(t('education.nutrition.foodsToAvoid', { returnObjects: true }) as any[]).map((item, i) => (
-                        <div key={i} className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                          <div className="font-medium text-red-800">{item.category}</div>
-                          <div className="text-sm text-red-600">{item.examples}</div>
+                        <div key={i} className="rounded-xl border border-[#F17F91]/30 bg-[#F17F91]/10 p-3.5">
+                          <div className="font-semibold text-[#F17F91]">{item.category}</div>
+                          <div className="mt-0.5 text-sm text-[#B8B1CC]">{item.examples}</div>
                         </div>
                       ))}
                     </div>
@@ -601,19 +646,20 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     {(t('education.nutrition.supplements', { returnObjects: true }) as any[]).map((supp, i) => (
-                      <div key={i} className="text-center p-4 bg-white/30 rounded-lg">
-                        <div className="w-12 h-12 mx-auto rounded-full bg-ovacare-purple/10 flex items-center justify-center mb-3">
+                      <div key={i} className="rounded-xl border border-[#302B43] bg-[#242037] p-5 text-center">
+                        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#908BFA]/15">
                           <span className="text-lg">💊</span>
                         </div>
-                        <h4 className="font-bold text-ovacare-navy mb-1">{supp.name}</h4>
-                        <p className="text-xs text-ovacare-gray mb-2">{supp.benefit}</p>
-                        <p className="text-xs font-medium text-ovacare-purple">{supp.dosage}</p>
+                        <h4 className="mb-1 font-heading font-bold text-[#F4F0FA]">{supp.name}</h4>
+                        <p className="mb-2 text-xs text-[#B8B1CC]">{supp.benefit}</p>
+                        <p className="text-xs font-semibold text-[#908BFA]">{supp.dosage}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 p-4 bg-amber-50 rounded-lg border border-amber-200">
-                    <p className="text-sm text-amber-800">
-                      <strong>{t('education.nutrition.supplementsDisclaimer').split(':')[0]}:</strong> {t('education.nutrition.supplementsDisclaimer').split(':')[1]}
+                  <div className="mt-5 rounded-xl border border-[#F3BE73]/30 bg-[#F3BE73]/10 p-4">
+                    <p className="text-sm text-[#F4F0FA]">
+                      <strong className="text-[#F3BE73]">{t('education.nutrition.supplementsDisclaimer').split(':')[0]}:</strong>{' '}
+                      <span className="text-[#B8B1CC]">{t('education.nutrition.supplementsDisclaimer').split(':')[1]}</span>
                     </p>
                   </div>
                 </GlassCard>
@@ -713,7 +759,7 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                         <div>
                           <p className="text-xs font-medium text-ovacare-gray mb-2">{t('education.exercise.benefitsLabel')}</p>
                           {exercise.benefits.map((benefit: string, bi: number) => (
-                            <div key={bi} className="text-xs bg-white/50 px-2 py-1 rounded mb-1">
+                            <div key={bi} className="mb-1.5 rounded-lg border border-[#302B43] bg-[#171524] px-2.5 py-1.5 text-xs text-[#F4F0FA]">
                               {benefit}
                             </div>
                           ))}
@@ -742,8 +788,8 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                   
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     {(t('education.exercise.programWeeks', { returnObjects: true }) as any[]).map((weekData, index) => (
-                      <div key={index} className="bg-white/40 p-4 rounded-lg">
-                        <h4 className="font-bold text-ovacare-navy mb-3">{weekData.week}</h4>
+                      <div key={index} className="rounded-xl border border-[#302B43] bg-[#242037] p-4">
+                        <h4 className="mb-3 font-heading font-bold text-[#908BFA]">{weekData.week}</h4>
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
                             <span>{t('education.exercise.cardioLabel') || 'Cardio:'}</span>
@@ -825,9 +871,9 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                         {t('education.mental.connectionText')}
                       </p>
                       
-                      <div className="bg-red-50 border border-red-200 p-4 rounded-lg mb-4">
-                        <h4 className="font-semibold text-red-800 mb-2">{t('education.mental.mentalHealthChallenges')}</h4>
-                        <ul className="space-y-1 text-sm text-red-700">
+                      <div className="mb-4 rounded-xl border border-[#F17F91]/30 bg-[#F17F91]/10 p-4">
+                        <h4 className="mb-2 font-semibold text-[#F17F91]">{t('education.mental.mentalHealthChallenges')}</h4>
+                        <ul className="space-y-1 text-sm text-[#B8B1CC]">
                           {(t('education.mental.challenges', { returnObjects: true }) as string[]).map((challenge, i) => (
                             <li key={i}>• {challenge}</li>
                           ))}
@@ -836,7 +882,7 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                     </div>
                     
                     <div>
-                      <h3 className="text-lg font-bold text-ovacare-navy mb-4">
+                      <h3 className="mb-4 font-heading text-lg font-bold text-[#F4F0FA]">
                         {t('education.mental.copingStrategies')}
                       </h3>
                       <div className="space-y-3">
@@ -844,11 +890,11 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                           title: string
                           description: string
                         }>).map((item, i) => (
-                          <div key={i} className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                            <Heart className="w-5 h-5 text-green-600 mt-0.5" />
+                          <div key={i} className="flex items-start gap-3 rounded-xl border border-[#58C995]/30 bg-[#58C995]/10 p-3.5">
+                            <Heart className="mt-0.5 h-5 w-5 shrink-0 text-[#58C995]" />
                             <div>
-                              <div className="font-medium text-green-800">{item.title}</div>
-                              <div className="text-sm text-green-600">{item.description}</div>
+                              <div className="font-semibold text-[#58C995]">{item.title}</div>
+                              <div className="text-sm text-[#B8B1CC]">{item.description}</div>
                             </div>
                           </div>
                         ))}
@@ -866,41 +912,41 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                       {t('education.mental.crisisResources')}
                     </h3>
                     <div className="space-y-4">
-                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                        <div className="font-semibold text-red-800 mb-1">{t('education.mental.crisisTextLine')}</div>
-                        <div className="text-red-600">{t('education.mental.crisisTextLineValue')}</div>
+                      <div className="rounded-xl border border-[#F17F91]/30 bg-[#F17F91]/10 p-4">
+                        <div className="mb-1 font-semibold text-[#F17F91]">{t('education.mental.crisisTextLine')}</div>
+                        <div className="text-sm text-[#F4F0FA]">{t('education.mental.crisisTextLineValue')}</div>
                       </div>
-                      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                        <div className="font-semibold text-blue-800 mb-1">{t('education.mental.suicidePrevention')}</div>
-                        <div className="text-blue-600">{t('education.mental.suicidePreventionValue')}</div>
+                      <div className="rounded-xl border border-[#908BFA]/30 bg-[#908BFA]/10 p-4">
+                        <div className="mb-1 font-semibold text-[#908BFA]">{t('education.mental.suicidePrevention')}</div>
+                        <div className="text-sm text-[#F4F0FA]">{t('education.mental.suicidePreventionValue')}</div>
                       </div>
-                      <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
-                        <div className="font-semibold text-purple-800 mb-1">{t('education.mental.pcosChallenge')}</div>
-                        <p className="text-sm text-purple-700 mb-2">
+                      <div className="rounded-xl border border-[#B18CF5]/30 bg-[#242037] p-4">
+                        <div className="mb-1 font-semibold text-[#B18CF5]">{t('education.mental.pcosChallenge')}</div>
+                        <p className="mb-2 text-sm text-[#B8B1CC]">
                           {t('education.mental.pcosChallengeText')}
                         </p>
                         <a
                           href="https://web.facebook.com/pcossrilanka/?_rdc=1&_rdr#"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm font-medium text-purple-800 hover:text-purple-900 underline"
+                          className="inline-flex items-center gap-1 text-sm font-semibold text-[#908BFA] underline hover:text-[#F18BAF]"
                         >
                           {t('education.mental.pcosChallengeLink')}
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                         </a>
-                        <div className="mt-4 pt-4 border-t border-purple-200">
-                          <div className="font-semibold text-purple-800 mb-1">
+                        <div className="mt-4 border-t border-[#302B43] pt-4">
+                          <div className="mb-1 font-semibold text-[#B18CF5]">
                             {t('education.mental.fpaTitle')}
                           </div>
-                          <p className="text-sm text-purple-700 mb-2">
+                          <p className="mb-2 text-sm text-[#B8B1CC]">
                             {t('education.mental.fpaText')}
                           </p>
-                          <div className="text-sm text-purple-800">
-                            <a href="tel:0765884881" className="hover:underline">
+                          <div className="text-sm text-[#F4F0FA]">
+                            <a href="tel:0765884881" className="text-[#908BFA] hover:underline">
                               076 588 4881
                             </a>
-                            <span> / </span>
-                            <a href="tel:+94112555455" className="hover:underline">
+                            <span className="text-[#888197]"> / </span>
+                            <a href="tel:+94112555455" className="text-[#908BFA] hover:underline">
                               +94 112 555 455
                             </a>
                           </div>
@@ -929,22 +975,22 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                           return (
                         <div
                           key={i}
-                          className="flex flex-col items-center justify-center aspect-square p-2 bg-white/40 rounded-xl text-center"
+                          className="flex aspect-square flex-col items-center justify-center rounded-xl border border-[#302B43] bg-[#242037] p-2.5 text-center"
                         >
                           <img
                             src={app.image}
                             alt={`${app.name} app icon`}
-                            className="w-10 h-10 rounded-xl object-cover border border-white/70 shadow-sm"
+                            className="h-10 w-10 rounded-xl border border-[#302B43] object-cover"
                           />
-                          <div className="font-medium text-xs text-ovacare-navy mt-1.5 leading-tight">
+                          <div className="mt-1.5 text-xs font-semibold leading-tight text-[#F4F0FA]">
                             {app.name}
                           </div>
-                          <div className="text-[10px] text-ovacare-gray leading-tight mt-0.5 line-clamp-2">
+                          <div className="mt-0.5 line-clamp-2 text-[10px] leading-tight text-[#888197]">
                             {app.purpose}
                           </div>
-                          <div className="flex items-center gap-0.5 mt-1">
-                            <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                            <span className="text-xs font-medium">{app.rating}</span>
+                          <div className="mt-1 flex items-center gap-0.5">
+                            <Star className="h-3 w-3 fill-current text-[#F3BE73]" />
+                            <span className="text-xs font-medium text-[#F4F0FA]">{app.rating}</span>
                           </div>
                         </div>
                           )
@@ -1026,23 +1072,23 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                         rel="noopener noreferrer"
                         className="block group"
                       >
-                        <GlassCard className="p-0 overflow-hidden hover:shadow-xl transition-all duration-300 h-full border border-white/40 group-hover:-translate-y-1">
+                        <GlassCard className="h-full overflow-hidden p-0 transition-all duration-300 group-hover:-translate-y-1" hover>
                           <BlogCardImage
                             image={['/assets/blogs/insomnia.jpg', '/assets/blogs/ibs.jpg', '/assets/blogs/vegetarian-recipes.jpg', '/assets/blogs/soups.jpg'][i]}
                             alt={article.title}
                             source={article.source}
                           />
-                          <div className="p-4">
-                            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-ovacare-purple/10 text-ovacare-purple mb-2">
+                          <div className="p-5">
+                            <span className="mb-2 inline-block rounded-full border border-[#908BFA]/35 bg-[#908BFA]/15 px-2.5 py-0.5 text-xs font-semibold text-[#908BFA]">
                               {t('education.research.blogTag')}
                             </span>
-                            <h4 className="font-bold text-ovacare-navy mb-2 group-hover:text-ovacare-purple transition-colors">
+                            <h4 className="mb-2 font-heading font-bold text-[#F4F0FA] transition-colors group-hover:text-[#908BFA]">
                               {article.title}
                             </h4>
-                            <p className="text-sm text-ovacare-gray mb-3 line-clamp-2">{article.excerpt}</p>
-                            <span className="inline-flex items-center gap-1 text-sm font-medium text-ovacare-purple">
+                            <p className="mb-3 line-clamp-2 text-sm text-[#B8B1CC]">{article.excerpt}</p>
+                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#908BFA]">
                               {t('education.research.readFullArticle')}
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              <ExternalLink className="h-3.5 w-3.5" />
                             </span>
                           </div>
                         </GlassCard>
@@ -1069,24 +1115,24 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
                         rel="noopener noreferrer"
                         className="block group"
                       >
-                        <GlassCard className="p-0 overflow-hidden hover:shadow-xl transition-all duration-300 h-full border border-white/40 group-hover:-translate-y-1">
+                        <GlassCard className="h-full overflow-hidden p-0 transition-all duration-300 group-hover:-translate-y-1" hover>
                           <BlogCardImage
                             image={['/assets/blogs/olympic-athlete.jpg', '/assets/blogs/success-story.jpg'][i]}
                             alt={story.title}
                             source={story.source}
                             variant="story"
                           />
-                          <div className="p-4">
-                            <span className="inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700 mb-2">
+                          <div className="p-5">
+                            <span className="mb-2 inline-block rounded-full border border-[#58C995]/35 bg-[#58C995]/15 px-2.5 py-0.5 text-xs font-semibold text-[#58C995]">
                               {t('education.research.successStoryTag')}
                             </span>
-                            <h4 className="font-bold text-ovacare-navy mb-2 group-hover:text-ovacare-purple transition-colors">
+                            <h4 className="mb-2 font-heading font-bold text-[#F4F0FA] transition-colors group-hover:text-[#908BFA]">
                               {story.title}
                             </h4>
-                            <p className="text-sm text-ovacare-gray mb-3 line-clamp-2">{story.excerpt}</p>
-                            <span className="inline-flex items-center gap-1 text-sm font-medium text-ovacare-purple">
+                            <p className="mb-3 line-clamp-2 text-sm text-[#B8B1CC]">{story.excerpt}</p>
+                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#908BFA]">
                               {t('education.research.readFullStory')}
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              <ExternalLink className="h-3.5 w-3.5" />
                             </span>
                           </div>
                         </GlassCard>
@@ -1112,14 +1158,14 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
             delay: 0.5,
           }}
         >
-          <GlassCard className="p-8">
-            <h3 className="text-2xl font-bold text-ovacare-navy mb-4">
+          <GlassCard className="p-8" glow>
+            <h3 className="mb-4 font-heading text-2xl font-bold text-[#F4F0FA]">
               {t('education.cta.title')}
             </h3>
-            <p className="text-ovacare-gray mb-6 max-w-2xl mx-auto">
+            <p className="mx-auto mb-6 max-w-2xl text-[#B8B1CC]">
               {t('education.cta.subtitle')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col justify-center gap-4 sm:flex-row">
               <GradientButton size="lg" onClick={() => setActivePage('scan')}>
                 {t('education.cta.startScan')}
               </GradientButton>
@@ -1134,6 +1180,7 @@ export function EducationPage({ setActivePage }: EducationPageProps) {
           </GlassCard>
         </motion.div>
       </motion.div>
+      </div>
     </div>
   )
 }

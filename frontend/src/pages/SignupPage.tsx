@@ -99,10 +99,10 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
   })
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#f8f7ff] via-[#fff7fb] to-[#eef7ff] px-4 py-12 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen overflow-hidden bg-[#12111E] px-4 py-12 sm:px-6 lg:px-8">
       <button
         onClick={() => setActivePage('home')}
-        className="absolute left-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full bg-white/50 text-ovacare-navy shadow-sm backdrop-blur-md transition hover:bg-white/80 sm:left-8 sm:top-8"
+        className="absolute left-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-[#302B43] bg-[#1C192B] text-[#F4F0FA] shadow-sm transition hover:border-[#908BFA] hover:bg-[#242037] sm:left-8 sm:top-8"
         aria-label="Go back"
       >
         <ArrowLeft className="h-5 w-5" />
@@ -118,21 +118,21 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
           className="grid w-full gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center"
         >
           {/* Left: hero panel */}
-          <div className="hidden lg:flex lg:flex-col lg:justify-between lg:rounded-[2rem] lg:border lg:border-white/40 lg:bg-white/40 lg:p-10 lg:backdrop-blur-xl lg:shadow-[0_20px_80px_rgba(110,86,207,0.14)]">
+          <div className="hidden lg:flex lg:flex-col lg:justify-between lg:rounded-3xl lg:border lg:border-[#302B43] lg:bg-[#1C192B] lg:p-10 lg:shadow-ovacare-card">
             <div>
-              <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-white/60 bg-white/70 px-4 py-2 text-sm font-medium text-ovacare-purple shadow-sm">
+              <div className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-[#302B43] bg-[#242037] px-4 py-2 text-xs font-semibold text-[#908BFA]">
                 <Sparkles className="h-4 w-4" />
                 {t('auth.signup.badge')}
               </div>
-              <h1 className="max-w-xl text-5xl font-bold leading-tight text-ovacare-navy">
+              <h1 className="max-w-xl font-heading text-5xl font-extrabold leading-tight text-[#F4F0FA]">
                 {t('auth.signup.heroTitle')}
               </h1>
-              <p className="mt-6 max-w-lg text-lg leading-8 text-ovacare-gray">
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-[#B8B1CC]">
                 {t('auth.signup.heroSubtitle')}
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="mt-10 grid gap-4 sm:grid-cols-3">
               {(Array.isArray(t('auth.signup.features', { returnObjects: true })) 
                 ? (t('auth.signup.features', { returnObjects: true }) as any[]) 
                 : [
@@ -144,10 +144,10 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
                 const icons = [ShieldCheck, HeartPulse, Sparkles]
                 const Icon = icons[i] || Sparkles
                 return (
-                  <div key={item.title} className="rounded-2xl border border-white/60 bg-white/75 p-4 shadow-sm">
-                    <Icon className="h-5 w-5 text-ovacare-purple" />
-                    <h2 className="mt-3 text-sm font-semibold text-ovacare-navy">{item.title}</h2>
-                    <p className="mt-1 text-sm text-ovacare-gray">{item.text}</p>
+                  <div key={item.title} className="rounded-2xl border border-[#302B43] bg-[#171524] p-4">
+                    <Icon className="h-5 w-5 text-[#908BFA]" />
+                    <h2 className="mt-3 text-sm font-semibold text-[#F4F0FA]">{item.title}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#888197]">{item.text}</p>
                   </div>
                 )
               })}
@@ -172,7 +172,7 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
                 type="button"
                 disabled={loading}
                 onClick={() => handleGoogleSignup()}
-                className="flex w-full items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white py-2.5 px-4 text-sm font-medium text-ovacare-navy shadow-sm transition hover:bg-gray-50 hover:shadow-md disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-[#302B43] bg-[#242037] px-4 py-2.5 text-sm font-medium text-[#F4F0FA] transition hover:border-[#908BFA]/60 hover:bg-[#2B2642] disabled:opacity-60"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -184,10 +184,10 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
               </button>
             </div>
 
-            <div className="relative my-4 flex items-center">
-              <div className="flex-1 border-t border-gray-200" />
-              <span className="mx-4 text-xs font-medium text-ovacare-gray">{t('auth.signup.orEmail')}</span>
-              <div className="flex-1 border-t border-gray-200" />
+            <div className="relative my-5 flex items-center">
+              <div className="flex-1 border-t border-[#302B43]" />
+              <span className="mx-4 text-xs font-medium text-[#888197]">{t('auth.signup.orEmail')}</span>
+              <div className="flex-1 border-t border-[#302B43]" />
             </div>
 
             {/* Error / success */}
@@ -195,7 +195,7 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-4 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                className="mb-4 flex items-start gap-2 rounded-xl border border-[#F17F91]/35 bg-[#F17F91]/10 p-3 text-sm text-[#F17F91]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 {error}
@@ -205,67 +205,67 @@ export function SignupPage({ setActivePage }: SignupPageProps) {
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-4 flex items-start gap-2 rounded-2xl border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+                className="mb-4 flex items-start gap-2 rounded-xl border border-[#58C995]/35 bg-[#58C995]/10 p-3 text-sm text-[#58C995]"
               >
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 {t('auth.signup.success')}
               </motion.div>
             )}
 
-            <form className="space-y-3" onSubmit={handleSubmit}>
+            <form className="space-y-3.5" onSubmit={handleSubmit}>
               <div>
-                <label className="mb-1 block text-sm font-medium text-ovacare-navy">{t('auth.signup.fullNameLabel')}</label>
+                <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">{t('auth.signup.fullNameLabel')}</label>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888197]" />
                   <input
                     type="text"
                     name="name"
                     value={form.name}
                     onChange={handleChange}
                     placeholder={t('auth.signup.fullNamePlaceholder')}
-                    className="block w-full rounded-2xl border border-gray-200 bg-white/70 py-2 pl-12 pr-4 text-ovacare-navy outline-none transition focus:border-transparent focus:ring-2 focus:ring-ovacare-purple"
+                    className="block w-full rounded-xl border border-[#302B43] bg-[#171524] py-2.5 pl-10 pr-4 text-sm text-[#F4F0FA] placeholder-[#888197] outline-none transition focus:border-[#908BFA] focus:ring-2 focus:ring-[#908BFA]/25"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-ovacare-navy">{t('auth.signup.emailLabel')}</label>
+                <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">{t('auth.signup.emailLabel')}</label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888197]" />
                   <input
                     type="email"
                     name="email"
                     value={form.email}
                     onChange={handleChange}
                     placeholder={t('auth.signup.emailPlaceholder')}
-                    className="block w-full rounded-2xl border border-gray-200 bg-white/70 py-2 pl-12 pr-4 text-ovacare-navy outline-none transition focus:border-transparent focus:ring-2 focus:ring-ovacare-purple"
+                    className="block w-full rounded-xl border border-[#302B43] bg-[#171524] py-2.5 pl-10 pr-4 text-sm text-[#F4F0FA] placeholder-[#888197] outline-none transition focus:border-[#908BFA] focus:ring-2 focus:ring-[#908BFA]/25"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-ovacare-navy">{t('auth.signup.passwordLabel')}</label>
+                <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">{t('auth.signup.passwordLabel')}</label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888197]" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     value={form.password}
                     onChange={handleChange}
                     placeholder={t('auth.signup.passwordPlaceholder')}
-                    className="block w-full rounded-2xl border border-gray-200 bg-white/70 py-2 pl-12 pr-12 text-ovacare-navy outline-none transition focus:border-transparent focus:ring-2 focus:ring-ovacare-purple"
+                    className="block w-full rounded-xl border border-[#302B43] bg-[#171524] py-2.5 pl-10 pr-11 text-sm text-[#F4F0FA] placeholder-[#888197] outline-none transition focus:border-[#908BFA] focus:ring-2 focus:ring-[#908BFA]/25"
                   />
                   <button
                     type="button"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-gray-600"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888197] transition hover:text-[#F4F0FA]"
                     onClick={() => setShowPassword((current) => !current)}
                   >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/70 bg-white/70 p-4 text-sm text-ovacare-gray">
+              <div className="rounded-xl border border-[#302B43] bg-[#171524] p-3.5 text-xs leading-relaxed text-[#888197]">
                 {t('auth.signup.privacyNote')}
               </div>
 

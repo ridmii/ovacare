@@ -6,6 +6,7 @@ import { api } from '../utils/api';
 import { CheckCircle, Loader2, Printer } from 'lucide-react';
 import { GlassCard } from '../components/GlassCard';
 import { GradientButton } from '../components/GradientButton';
+import { formatLocalizedDate } from '../utils/formatters';
 import '../styles/pages/Booking.css';
 
 interface PopulatedDoctor {
@@ -36,7 +37,7 @@ interface ConfirmationLocationState {
 export function BookingConfirmationPage() {
   const { bookingId } = useParams<{ bookingId: string }>();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const confirmationState = (location.state || {}) as ConfirmationLocationState;
   const [booking, setBooking] = useState<BookingRecord | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,15 +65,13 @@ export function BookingConfirmationPage() {
     };
   }, [bookingId, t]);
 
-  const formatDate = (value: string) => {
-    const d = new Date(value);
-    return d.toLocaleDateString(undefined, {
+  const formatDate = (value: string) =>
+    formatLocalizedDate(value, i18n.resolvedLanguage || i18n.language, {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
       day: 'numeric',
     });
-  };
 
   if (loading) {
     return (

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "restart": "powershell -Command \"$p = (Get-NetTCPConnection -LocalPort 5000 -EA SilentlyContinue | Select -First 1 -Exp OwningProcess); if ($p) { Stop-Process -Id $p -Force }; Start-Sleep 1\" && node server.js",
+    "restart": "powershell -NoProfile -Command \"$pids = Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique; if ($pids) { Stop-Process -Id $pids -Force; Start-Sleep -Seconds 1 }\" && node server.js",
     "seed": "node seed.js",
     "seed:force": "node seed.js --force",
     "build": "tsc",

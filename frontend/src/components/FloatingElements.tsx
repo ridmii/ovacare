@@ -6,56 +6,33 @@ interface FloatingElementsProps {
 }
 
 export function FloatingElements({ variant = 'mixed' }: FloatingElementsProps) {
-  const colors = {
-    purple: ['bg-ovacare-purple', 'bg-ovacare-deep'],
-    pink: ['bg-ovacare-pink', 'bg-ovacare-coral'],
-    mixed: ['bg-ovacare-purple', 'bg-ovacare-pink', 'bg-ovacare-coral'],
+  const palettes = {
+    purple: ['rgba(144, 139, 250, 0.14)', 'rgba(177, 140, 245, 0.10)', 'rgba(144, 139, 250, 0.08)'],
+    pink: ['rgba(241, 139, 175, 0.13)', 'rgba(177, 140, 245, 0.10)', 'rgba(241, 139, 175, 0.08)'],
+    mixed: ['rgba(144, 139, 250, 0.14)', 'rgba(241, 139, 175, 0.11)', 'rgba(177, 140, 245, 0.09)'],
   }
 
-  const selectedColors = colors[variant]
+  const colors = palettes[variant]
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+    <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
       <motion.div
-        className={`absolute top-[-10%] left-[-5%] w-96 h-96 rounded-full mix-blend-multiply filter blur-3xl opacity-20 ${selectedColors[0]}`}
-        animate={{
-          y: [0, 50, 0],
-          x: [0, 30, 0],
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+        className="absolute -top-32 -left-24 h-[420px] w-[420px] rounded-full blur-[110px]"
+        style={{ background: colors[0] }}
+        animate={{ y: [0, 24, 0], x: [0, 16, 0] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className={`absolute top-[20%] right-[-10%] w-[500px] h-[500px] rounded-full mix-blend-multiply filter blur-3xl opacity-20 ${selectedColors[1] || selectedColors[0]}`}
-        animate={{
-          y: [0, -50, 0],
-          x: [0, -30, 0],
-          scale: [1, 1.2, 1],
-        }}
-        transition={{
-          duration: 15,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 2,
-        }}
+        className="absolute top-[15%] -right-28 h-[480px] w-[480px] rounded-full blur-[120px]"
+        style={{ background: colors[1] }}
+        animate={{ y: [0, -24, 0], x: [0, -18, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
       />
       <motion.div
-        className={`absolute bottom-[-10%] left-[20%] w-[400px] h-[400px] rounded-full mix-blend-multiply filter blur-3xl opacity-20 ${selectedColors[2] || selectedColors[0]}`}
-        animate={{
-          y: [0, 40, 0],
-          x: [0, -40, 0],
-          scale: [1, 1.1, 1],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          ease: 'easeInOut',
-          delay: 4,
-        }}
+        className="absolute -bottom-32 left-[25%] h-[360px] w-[360px] rounded-full blur-[110px]"
+        style={{ background: colors[2] }}
+        animate={{ y: [0, 18, 0], x: [0, -16, 0] }}
+        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
       />
     </div>
   )
