@@ -1,6 +1,6 @@
-import React, { useState, useCallback, useRef } from 'react'
-import { motion } from 'framer-motion'
-import { useTranslation } from 'react-i18next'
+import React, { useState, useCallback, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   Upload,
   CheckCircle2,
@@ -18,99 +18,99 @@ import {
   Lock,
   Sparkles,
   FileCheck2,
-} from 'lucide-react'
-import { GlassCard } from '../components/GlassCard'
-import { GradientButton } from '../components/GradientButton'
-import { FloatingElements } from '../components/FloatingElements'
-import { downloadScanReportPdf, ScanReportData } from '../utils/scanReportPdf'
-import { formatFileSizeMB, formatLocalizedNumber } from '../utils/formatters'
+} from 'lucide-react';
+import { GlassCard } from '../components/GlassCard';
+import { GradientButton } from '../components/GradientButton';
+import { FloatingElements } from '../components/FloatingElements';
+import { downloadScanReportPdf, ScanReportData } from '../utils/scanReportPdf';
+import { formatFileSizeMB, formatLocalizedNumber } from '../utils/formatters';
 
-const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001'
-const MAX_FILE_SIZE_MB = 10
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
+const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001';
+const MAX_FILE_SIZE_MB = 10;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 interface ScanPageProps {
-  setActivePage: (page: string) => void
+  setActivePage: (page: string) => void;
 }
 
 interface ScanResults {
-  confidence: number
-  diagnosis: string
-  severity: string
-  follicleCount: number
-  follicleCountReliable?: boolean
-  avgFollicleSize?: number
-  follicleDistribution?: string
-  recommendations: string[]
+  confidence: number;
+  diagnosis: string;
+  severity: string;
+  follicleCount: number;
+  follicleCountReliable?: boolean;
+  avgFollicleSize?: number;
+  follicleDistribution?: string;
+  recommendations: string[];
   visualization?: {
-    layerName?: string
-    heatmapImageDataUrl?: string
-    overlayImageDataUrl?: string
-  } | null
+    layerName?: string;
+    heatmapImageDataUrl?: string;
+    overlayImageDataUrl?: string;
+  } | null;
   technicalDetails: {
-    follicleSize: string
-    ovarianVolume: string
-    morphology?: string
-    modelUsed?: string
-    error?: string
-  }
+    follicleSize: string;
+    ovarianVolume: string;
+    morphology?: string;
+    modelUsed?: string;
+    error?: string;
+  };
 }
 
 const INFO_ICONS = [
   { Icon: ShieldCheck, color: 'text-[#58C995] bg-[#58C995]/15' },
   { Icon: Brain, color: 'text-[#908BFA] bg-[#908BFA]/15' },
   { Icon: Activity, color: 'text-[#F18BAF] bg-[#F18BAF]/15' },
-]
+];
 
 export function ScanPage({ setActivePage }: ScanPageProps) {
-  const { t, i18n } = useTranslation()
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null)
-  const [preview, setPreview] = useState<string | null>(null)
-  const [analyzing, setAnalyzing] = useState(false)
-  const [results, setResults] = useState<ScanResults | null>(null)
-  const [dragActive, setDragActive] = useState(false)
-  const [downloadingPdf, setDownloadingPdf] = useState(false)
-  const [actionMessage, setActionMessage] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<string | null>(null)
+  const { t, i18n } = useTranslation();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [results, setResults] = useState<ScanResults | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const lang = i18n.resolvedLanguage || i18n.language || 'en'
-  const currentStep = results ? 3 : analyzing ? 2 : uploadedFile ? 1 : 0
+  const lang = i18n.resolvedLanguage || i18n.language || 'en';
+  const currentStep = results ? 3 : analyzing ? 2 : uploadedFile ? 1 : 0;
 
   const journeySteps = [
     { id: 0, label: t('scanRedesign.steps.upload') },
     { id: 1, label: t('scanRedesign.steps.validate') },
     { id: 2, label: t('scanRedesign.steps.analyze') },
     { id: 3, label: t('scanRedesign.steps.report') },
-  ]
+  ];
 
   const analyzingSteps = t('scanRedesign.analyzingSteps', {
     returnObjects: true,
-  }) as string[]
+  }) as string[];
 
   const infoCards = t('scanRedesign.infoCards', { returnObjects: true }) as Array<{
-    title: string
-    desc: string
-  }>
+    title: string;
+    desc: string;
+  }>;
 
   const handleDrag = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
     if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true)
+      setDragActive(true);
     } else if (e.type === 'dragleave') {
-      setDragActive(false)
+      setDragActive(false);
     }
-  }, [])
+  }, []);
 
   const handleFileSelect = useCallback(
     (file: File) => {
-      setActionError(null)
-      setActionMessage(null)
+      setActionError(null);
+      setActionMessage(null);
 
       if (!file.type.startsWith('image/')) {
-        setActionError(t('scanRedesign.errUnsupportedType'))
-        return
+        setActionError(t('scanRedesign.errUnsupportedType'));
+        return;
       }
 
       if (file.size > MAX_FILE_SIZE_BYTES) {
@@ -119,53 +119,53 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
             size: formatFileSizeMB(file.size, lang),
             max: MAX_FILE_SIZE_MB,
           })
-        )
-        return
+        );
+        return;
       }
 
-      setUploadedFile(file)
-      const reader = new FileReader()
-      reader.onload = (e) => setPreview(e.target?.result as string)
-      reader.readAsDataURL(file)
+      setUploadedFile(file);
+      const reader = new FileReader();
+      reader.onload = (e) => setPreview(e.target?.result as string);
+      reader.readAsDataURL(file);
     },
     [lang, t]
-  )
+  );
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
-      e.preventDefault()
-      e.stopPropagation()
-      setDragActive(false)
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
 
-      const files = e.dataTransfer.files
+      const files = e.dataTransfer.files;
       if (files?.[0]) {
-        handleFileSelect(files[0])
+        handleFileSelect(files[0]);
       }
     },
     [handleFileSelect]
-  )
+  );
 
   const runAnalysis = async () => {
-    if (!uploadedFile) return
+    if (!uploadedFile) return;
 
-    setAnalyzing(true)
-    setActionError(null)
-    setActionMessage(null)
+    setAnalyzing(true);
+    setActionError(null);
+    setActionMessage(null);
 
     try {
-      const formData = new FormData()
-      formData.append('scan', uploadedFile)
+      const formData = new FormData();
+      formData.append('scan', uploadedFile);
 
       const response = await fetch(`${FLASK_API}/api/upload`, {
         method: 'POST',
         body: formData,
-      })
+      });
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`)
+        throw new Error(`HTTP ${response.status}`);
       }
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (data.success) {
         const realResults: ScanResults = {
@@ -187,8 +187,8 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
             follicleSize: data.analysis.avgFollicleSize
               ? `~${data.analysis.avgFollicleSize} mm`
               : data.analysis.follicleCount > 12
-              ? '2-9mm'
-              : '5-12mm',
+                ? '2-9mm'
+                : '5-12mm',
             ovarianVolume: 'Estimated from ultrasound analysis',
             morphology:
               data.analysis.follicleDistribution ||
@@ -197,34 +197,34 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                 : 'Typical ovarian structure'),
             modelUsed: 'EfficientNetB4 + OpenCV Contour Detection',
           },
-        }
+        };
 
-        setResults(realResults)
+        setResults(realResults);
       } else {
-        throw new Error(data.error || 'Analysis failed')
+        throw new Error(data.error || 'Analysis failed');
       }
     } catch (error) {
-      console.error('Analysis error:', error)
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-      setActionError(t('scanRedesign.errAnalysisFailed', { error: errorMessage }))
-      setResults(null)
+      console.error('Analysis error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      setActionError(t('scanRedesign.errAnalysisFailed', { error: errorMessage }));
+      setResults(null);
     } finally {
-      setAnalyzing(false)
+      setAnalyzing(false);
     }
-  }
+  };
 
   const reset = () => {
-    setUploadedFile(null)
-    setPreview(null)
-    setResults(null)
-    setAnalyzing(false)
-    setActionMessage(null)
-    setActionError(null)
-    if (fileInputRef.current) fileInputRef.current.value = ''
-  }
+    setUploadedFile(null);
+    setPreview(null);
+    setResults(null);
+    setAnalyzing(false);
+    setActionMessage(null);
+    setActionError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const buildReportData = (): ScanReportData | null => {
-    if (!results) return null
+    if (!results) return null;
 
     return {
       diagnosis: results.diagnosis,
@@ -236,32 +236,32 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
       scanImageDataUrl: preview,
       gradCamImageDataUrl: results.visualization?.overlayImageDataUrl || null,
       fileName: uploadedFile?.name,
-    }
-  }
+    };
+  };
 
   const handleDownloadPdf = async () => {
-    const reportData = buildReportData()
-    if (!reportData) return
+    const reportData = buildReportData();
+    if (!reportData) return;
 
-    setDownloadingPdf(true)
-    setActionError(null)
+    setDownloadingPdf(true);
+    setActionError(null);
     try {
-      await downloadScanReportPdf(reportData)
-      setActionMessage(t('scanRedesign.pdfSuccess'))
+      await downloadScanReportPdf(reportData);
+      setActionMessage(t('scanRedesign.pdfSuccess'));
     } catch (error) {
-      console.error('PDF download error:', error)
-      setActionError(t('scanRedesign.pdfFailed'))
+      console.error('PDF download error:', error);
+      setActionError(t('scanRedesign.pdfFailed'));
     } finally {
-      setDownloadingPdf(false)
+      setDownloadingPdf(false);
     }
-  }
+  };
 
   const Stepper = () => (
     <div className="mx-auto mb-10 max-w-2xl">
       <div className="grid grid-cols-4 gap-2 sm:gap-4">
         {journeySteps.map((step) => {
-          const isCompleted = currentStep > step.id
-          const isCurrent = currentStep === step.id
+          const isCompleted = currentStep > step.id;
+          const isCurrent = currentStep === step.id;
           return (
             <div key={step.id} className="flex flex-col items-center gap-2 text-center">
               <div className="flex w-full items-center">
@@ -270,8 +270,8 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                     step.id === 0
                       ? 'bg-transparent'
                       : currentStep >= step.id
-                      ? 'bg-[#908BFA]'
-                      : 'bg-[#302B43]'
+                        ? 'bg-[#908BFA]'
+                        : 'bg-[#302B43]'
                   }`}
                 />
                 <div
@@ -279,8 +279,8 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                     isCompleted
                       ? 'bg-[#58C995] text-[#12111E]'
                       : isCurrent
-                      ? 'ovacare-gradient-bg text-[#12111E] shadow-[0_0_16px_rgba(144,139,250,0.45)]'
-                      : 'border border-[#302B43] bg-[#1C192B] text-[#888197]'
+                        ? 'ovacare-gradient-bg text-[#12111E] shadow-[0_0_16px_rgba(144,139,250,0.45)]'
+                        : 'border border-[#302B43] bg-[#1C192B] text-[#888197]'
                   }`}
                 >
                   {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : step.id + 1}
@@ -290,8 +290,8 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                     step.id === journeySteps.length - 1
                       ? 'bg-transparent'
                       : currentStep > step.id
-                      ? 'bg-[#908BFA]'
-                      : 'bg-[#302B43]'
+                        ? 'bg-[#908BFA]'
+                        : 'bg-[#302B43]'
                   }`}
                 />
               </div>
@@ -303,11 +303,11 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                 {step.label}
               </span>
             </div>
-          )
+          );
         })}
       </div>
     </div>
-  )
+  );
 
   return (
     <div className="relative min-h-[85vh] overflow-hidden bg-[#12111E] py-14 sm:py-20">
@@ -331,9 +331,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
               <h1 className="font-heading text-3xl font-extrabold text-[#F4F0FA] sm:text-4xl">
                 {t('scanRedesign.reportTitle')}
               </h1>
-              <p className="mt-2 text-base text-[#B8B1CC]">
-                {t('scanRedesign.reportSubtitle')}
-              </p>
+              <p className="mt-2 text-base text-[#B8B1CC]">{t('scanRedesign.reportSubtitle')}</p>
             </div>
 
             {/* Medical Disclaimer Banner */}
@@ -498,13 +496,17 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                 </div>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between gap-2 border-b border-[#302B43]/70 pb-2">
-                    <span className="text-[#888197]">{t('scan.technicalDetails.follicleSize')}</span>
+                    <span className="text-[#888197]">
+                      {t('scan.technicalDetails.follicleSize')}
+                    </span>
                     <span className="text-right font-medium text-[#F4F0FA]">
                       {results.technicalDetails.follicleSize}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2 border-b border-[#302B43]/70 pb-2">
-                    <span className="text-[#888197]">{t('scan.technicalDetails.ovarianVolume')}</span>
+                    <span className="text-[#888197]">
+                      {t('scan.technicalDetails.ovarianVolume')}
+                    </span>
                     <span className="text-right font-medium text-[#F4F0FA]">
                       {results.technicalDetails.ovarianVolume}
                     </span>
@@ -602,9 +604,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
               <h2 className="font-heading text-2xl font-bold text-[#F4F0FA]">
                 {t('scanRedesign.analyzingTitle')}
               </h2>
-              <p className="mt-2 text-sm text-[#B8B1CC]">
-                {t('scanRedesign.analyzingDesc')}
-              </p>
+              <p className="mt-2 text-sm text-[#B8B1CC]">{t('scanRedesign.analyzingDesc')}</p>
 
               <div className="mt-8 space-y-3 text-left">
                 {analyzingSteps.map((label, idx) => (
@@ -687,9 +687,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    onChange={(e) =>
-                      e.target.files?.[0] && handleFileSelect(e.target.files[0])
-                    }
+                    onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     aria-label={t('scan.uploadSection.uploadTitle')}
                   />
@@ -769,9 +767,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    onChange={(e) =>
-                      e.target.files?.[0] && handleFileSelect(e.target.files[0])
-                    }
+                    onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
                     className="hidden"
                   />
 
@@ -817,7 +813,9 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                       </div>
 
                       <div className="rounded-xl border border-[#302B43] bg-[#171524] p-4 text-xs leading-relaxed text-[#888197]">
-                        <strong className="text-[#B8B1CC]">{t('scanRedesign.clinicalNoteLabel')}</strong>{' '}
+                        <strong className="text-[#B8B1CC]">
+                          {t('scanRedesign.clinicalNoteLabel')}
+                        </strong>{' '}
                         {t('scanRedesign.clinicalNoteBody')}
                       </div>
                     </div>
@@ -839,7 +837,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
             {/* Supporting Info Cards */}
             <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
               {infoCards.map((item, idx) => {
-                const { Icon, color } = INFO_ICONS[idx % INFO_ICONS.length]
+                const { Icon, color } = INFO_ICONS[idx % INFO_ICONS.length];
                 return (
                   <GlassCard key={idx} className="p-5">
                     <div
@@ -852,12 +850,12 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
                     </h4>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#B8B1CC]">{item.desc}</p>
                   </GlassCard>
-                )
+                );
               })}
             </div>
           </motion.div>
         )}
       </div>
     </div>
-  )
+  );
 }

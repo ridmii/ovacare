@@ -238,7 +238,8 @@ export const redesignEn = {
       'Automated counting had lower reliability due to ultrasound speckle noise. Confirm with a radiologist.',
     nextActions: 'Next Actions',
     retry: 'Retry',
-    errUnsupportedType: 'Unsupported file type. Please upload a JPG, PNG, or WebP ultrasound image.',
+    errUnsupportedType:
+      'Unsupported file type. Please upload a JPG, PNG, or WebP ultrasound image.',
     errFileTooLarge: 'File is too large ({{size}} MB). Maximum supported size is {{max}} MB.',
     errAnalysisFailed:
       'Analysis could not be completed ({{error}}). Please verify the backend service is reachable or try again with a clear ultrasound image.',
@@ -355,13 +356,12 @@ export const redesignEn = {
       systemRestricted:
         "I'm sorry, I'm restricted from running ML workflows, executing code or system commands, modifying models, or accessing backend and system operations.\n\nAs Ovi, I can only help with PCOS education, explaining OvaCare features, and guiding you to the AI Scan page or Specialist Directory.",
       whoBuiltYou:
-        "I was built by a woman, for other women 💜 — created with care to empower women with clearer, more accessible reproductive health guidance and PCOS support.",
+        'I was built by a woman, for other women 💜 — created with care to empower women with clearer, more accessible reproductive health guidance and PCOS support.',
       greeting:
         "Hey there! 🌸 I'm doing great, thank you for asking! How are you feeling today? Whether you just want to chat or have a question about PCOS or OvaCare, I'm here for you.",
       thanks:
         "You're so welcome! 💜 Anytime you need a hand or just want to talk something through, I'm right here.",
-      goodbye:
-        "Take good care of yourself! 🌸 Come back and chat anytime you need me.",
+      goodbye: 'Take good care of yourself! 🌸 Come back and chat anytime you need me.',
       diagnosisBoundary:
         'I cannot diagnose PCOS or recommend/prescribe medications or dosages. A formal PCOS diagnosis requires a licensed clinician reviewing your medical history, hormone blood tests, and ultrasound imaging (commonly using the Rotterdam criteria).\n\nYou can use OvaCare to review educational guides, prepare an AI-assisted ultrasound summary, and connect with a gynecologist or endocrinologist.',
       whatIsPcos:
@@ -392,7 +392,7 @@ export const redesignEn = {
       goToScan: 'Go to AI Scan',
     },
   },
-}
+};
 
 export const redesignSi = {
   navbar: {
@@ -679,10 +679,12 @@ export const redesignSi = {
     forgotCheckInbox: 'ඔබේ විද්‍යුත් තැපෑල පරීක්ෂා කරන්න',
     forgotSentNote:
       '{{email}} ලියාපදිංචි වී ඇත්නම්, මුරපදය යළි සැකසීමේ සබැඳියක් එවා ඇත. ඔබේ තැපෑල පරීක්ෂා කර උපදෙස් අනුගමනය කරන්න.',
-    forgotSpamNote: 'නොලැබුණේද? Spam ෆෝල්ඩරය පරීක්ෂා කරන්න හෝ මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.',
+    forgotSpamNote:
+      'නොලැබුණේද? Spam ෆෝල්ඩරය පරීක්ෂා කරන්න හෝ මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.',
     backToSignIn: 'පිවිසුමට ආපසු යන්න',
     forgotTitle: 'මුරපදය අමතක වුණාද?',
-    forgotSubtitle: 'ඔබේ ගිණුමේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න, අපි යළි සැකසීමේ සබැඳියක් එවන්නෙමු.',
+    forgotSubtitle:
+      'ඔබේ ගිණුමේ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න, අපි යළි සැකසීමේ සබැඳියක් එවන්නෙමු.',
     forgotEmailLabel: 'විද්‍යුත් තැපැල් ලිපිනය',
     sendResetLink: 'යළි සැකසීමේ සබැඳිය යවන්න',
     resetTitle: 'ඔබේ මුරපදය යළි සකසන්න',
@@ -748,10 +750,8 @@ export const redesignSi = {
         'මම කාන්තාවක් විසින් අනෙකුත් කාන්තාවන් වෙනුවෙන් නිර්මාණය කරන ලද්දකි 💜 — ප්‍රජනන සෞඛ්‍ය සහ PCOS පිළිබඳ පැහැදිලි, පහසු මගපෙන්වීමක් ලබාදීම සඳහා ආදරයෙන් නිර්මාණය කර ඇත.',
       greeting:
         'ආයුබෝවන්! 🌸 මම හොඳින් ඉන්නවා, අහපු එකට ස්තූතියි! ඔයාට අද කොහොමද? නිකන් කතා කරන්න හෝ PCOS ගැන දෙයක් අහන්න ඕනෙ නම් මම මෙහි ඉන්නවා.',
-      thanks:
-        'ඔබට බොහොම ස්තූතියි! 💜 ඕනෑම වේලාවක උදව්වක් අවශ්‍ය වුණොත් මට කතා කරන්න.',
-      goodbye:
-        'හොඳින් පරිස්සමින් ඉන්න! 🌸 ඕනෑම වේලාවක නැවත කතා කරන්න එන්න.',
+      thanks: 'ඔබට බොහොම ස්තූතියි! 💜 ඕනෑම වේලාවක උදව්වක් අවශ්‍ය වුණොත් මට කතා කරන්න.',
+      goodbye: 'හොඳින් පරිස්සමින් ඉන්න! 🌸 ඕනෑම වේලාවක නැවත කතා කරන්න එන්න.',
       diagnosisBoundary:
         'මට PCOS රෝග විනිශ්චය කිරීමට හෝ ඖෂධ නිර්දේශ කිරීමට නොහැකිය. නිල PCOS විනිශ්චයක් සඳහා සුදුසුකම් ලත් වෛද්‍යවරයෙකු ඔබේ වෛද්‍ය ඉතිහාසය, හෝමෝන රුධිර පරීක්ෂණ සහ අල්ට්‍රාසවුන්ඩ් පරීක්ෂා කළ යුතුය (Rotterdam නිර්ණායක අනුව).\n\nඅධ්‍යාපනික මාර්ගෝපදේශ බැලීමට, AI සහාය ලත් සාරාංශයක් සකස් කිරීමට සහ විශේෂඥ වෛද්‍යවරයෙකු සොයාගැනීමට ඔබට OvaCare භාවිතා කළ හැකිය.',
       whatIsPcos:
@@ -782,7 +782,7 @@ export const redesignSi = {
       goToScan: 'AI ස්කෑන් වෙත යන්න',
     },
   },
-}
+};
 
 export const redesignTa = {
   navbar: {
@@ -1019,8 +1019,10 @@ export const redesignTa = {
       'அல்ட்ராசவுண்ட் இரைச்சல் காரணமாக தானியங்கி எண்ணிக்கையின் நம்பகத்தன்மை குறைவாக இருக்கலாம். கதிரியக்க மருத்துவரிடம் உறுதிப்படுத்தவும்.',
     nextActions: 'அடுத்த நடவடிக்கைகள்',
     retry: 'மீண்டும் முயற்சி',
-    errUnsupportedType: 'ஆதரிக்கப்படாத கோப்பு வகை. தயவுசெய்து JPG, PNG, அல்லது WebP படத்தைப் பதிவேற்றவும்.',
-    errFileTooLarge: 'கோப்பு மிகவும் பெரியது ({{size}} MB). அதிகபட்ச அனுமதிக்கப்பட்ட அளவு {{max}} MB.',
+    errUnsupportedType:
+      'ஆதரிக்கப்படாத கோப்பு வகை. தயவுசெய்து JPG, PNG, அல்லது WebP படத்தைப் பதிவேற்றவும்.',
+    errFileTooLarge:
+      'கோப்பு மிகவும் பெரியது ({{size}} MB). அதிகபட்ச அனுமதிக்கப்பட்ட அளவு {{max}} MB.',
     errAnalysisFailed:
       'பகுப்பாய்வை முடிக்க முடியவில்லை ({{error}}). தெளிவான அல்ட்ராசவுண்ட் படத்துடன் மீண்டும் முயற்சிக்கவும்.',
     pdfSuccess: 'PDF அறிக்கை வெற்றிகரமாக பதிவிறக்கப்பட்டது.',
@@ -1069,7 +1071,8 @@ export const redesignTa = {
     forgotCheckInbox: 'உங்கள் மின்னஞ்சலைப் பாருங்கள்',
     forgotSentNote:
       '{{email}} பதிவு செய்யப்பட்டிருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பை அனுப்பியுள்ளோம். உங்கள் மின்னஞ்சலைச் சரிபார்க்கவும்.',
-    forgotSpamNote: 'கிடைக்கவில்லையா? Spam கோப்புறையைப் பார்க்கவும் அல்லது சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.',
+    forgotSpamNote:
+      'கிடைக்கவில்லையா? Spam கோப்புறையைப் பார்க்கவும் அல்லது சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும்.',
     backToSignIn: 'உள்நுழைவுக்குத் திரும்பு',
     forgotTitle: 'கடவுச்சொல் மறந்துவிட்டதா?',
     forgotSubtitle: 'உங்கள் கணக்கு மின்னஞ்சலை உள்ளிடவும்; மீட்டமைப்பு இணைப்பை அனுப்புவோம்.',
@@ -1139,8 +1142,7 @@ export const redesignTa = {
         'நான் ஒரு பெண்ணால், மற்ற பெண்களுக்காக உருவாக்கப்பட்டவள் 💜 — தெளிவான மற்றும் எளிதில் அணுகக்கூடிய இனப்பெருக்க சுகாதாரம் மற்றும் PCOS வழிகாட்டலை வழங்க அக்கறையுடன் உருவாக்கப்பட்டது.',
       greeting:
         'வணக்கம்! 🌸 நான் நலமாக இருக்கிறேன், கேட்டதற்கு நன்றி! இன்று நீங்கள் எப்படி இருக்கிறீர்கள்? சாதாரணமாகப் பேசவோ அல்லது PCOS பற்றி எதுவும் கேட்கவோ நான் இங்கே இருக்கிறேன்.',
-      thanks:
-        'மிக்க மகிழ்ச்சி! 💜 எப்போது உதவி தேவைப்பட்டாலும் தயங்காமல் என்னிடம் பேசுங்கள்.',
+      thanks: 'மிக்க மகிழ்ச்சி! 💜 எப்போது உதவி தேவைப்பட்டாலும் தயங்காமல் என்னிடம் பேசுங்கள்.',
       goodbye:
         'உங்களை நன்றாகப் பார்த்துக்கொள்ளுங்கள்! 🌸 எப்போது வேண்டுமானாலும் மீண்டும் பேச வாருங்கள்.',
       diagnosisBoundary:
@@ -1173,4 +1175,4 @@ export const redesignTa = {
       goToScan: 'AI ஸ்கேன் பக்கத்திற்குச் செல்',
     },
   },
-}
+};

@@ -252,9 +252,7 @@ router.post('/forgot-password', async (req, res) => {
     return res.json({
       message: 'If that email is registered, a reset link has been sent.',
       // In dev (no SMTP), expose the link directly so it can be used
-      ...(!emailSent && process.env.NODE_ENV !== 'production'
-        ? { devResetUrl: resetUrl }
-        : {}),
+      ...(!emailSent && process.env.NODE_ENV !== 'production' ? { devResetUrl: resetUrl } : {}),
     });
   } catch (err) {
     console.error('[auth/forgot-password]', err);

@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useTranslation } from 'react-i18next'
+import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   Sparkles,
   X,
@@ -10,35 +10,35 @@ import {
   ShieldCheck,
   ArrowUpRight,
   AlertTriangle,
-} from 'lucide-react'
-import { formatLocalizedTime } from '../utils/formatters'
+} from 'lucide-react';
+import { formatLocalizedTime } from '../utils/formatters';
 
-const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001'
+const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001';
 
 interface OvaCareChatbotProps {
-  setActivePage: (page: string) => void
+  setActivePage: (page: string) => void;
 }
 
 interface ChatActionSpec {
-  labelKey: string
-  page: string
+  labelKey: string;
+  page: string;
 }
 
 interface ChatMessage {
-  id: string
-  role: 'assistant' | 'user'
-  text?: string
-  textKey?: string
-  createdAt?: Date
-  actions?: ChatActionSpec[]
-  isUrgent?: boolean
+  id: string;
+  role: 'assistant' | 'user';
+  text?: string;
+  textKey?: string;
+  createdAt?: Date;
+  actions?: ChatActionSpec[];
+  isUrgent?: boolean;
 }
 
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
   textKey: 'chatbot.welcome',
-}
+};
 
 /**
  * Strict system instruction for Ovi (also ready to pass directly as
@@ -53,18 +53,18 @@ STRICT RESTRICTIONS:
 2. Whenever a user asks you to run the ML workflow or perform any system, backend, code-execution, or administrative action, politely refuse and clearly state that you are restricted from doing that.
 3. Never diagnose medical conditions, prescribe medication, or present AI scan outputs as a confirmed clinical diagnosis.
 4. Only provide reviewed PCOS educational guidance, explain OvaCare features, and help users navigate to the AI Scan page, Education Hub, or Specialist Directory.
-`.trim()
+`.trim();
 
 /**
  * Classifies user queries across English, Sinhala, and Tamil into reviewed
  * knowledge-base intents while enforcing clinical safety boundaries.
  */
 function classifyUserIntent(input: string): {
-  replyKey: string
-  actions?: ChatActionSpec[]
-  isUrgent?: boolean
+  replyKey: string;
+  actions?: ChatActionSpec[];
+  isUrgent?: boolean;
 } {
-  const q = input.toLowerCase().trim()
+  const q = input.toLowerCase().trim();
 
   // Urgent / crisis escalation (EN / SI / TA)
   if (
@@ -76,7 +76,7 @@ function classifyUserIntent(input: string): {
       isUrgent: true,
       replyKey: 'chatbot.replies.urgent',
       actions: [{ labelKey: 'chatbot.actions.crisisResources', page: 'education' }],
-    }
+    };
   }
 
   // Strict system / ML workflow restriction guard (EN / SI / TA)
@@ -91,7 +91,7 @@ function classifyUserIntent(input: string): {
         { labelKey: 'chatbot.actions.openScanWorkspace', page: 'scan' },
         { labelKey: 'chatbot.actions.exploreEducation', page: 'education' },
       ],
-    }
+    };
   }
 
   // Who built / created you (EN / SI / TA)
@@ -106,7 +106,7 @@ function classifyUserIntent(input: string): {
         { labelKey: 'chatbot.actions.exploreEducation', page: 'education' },
         { labelKey: 'chatbot.actions.startAiScan', page: 'scan' },
       ],
-    }
+    };
   }
 
   // Diagnosis / prescription boundary safeguard (EN / SI / TA)
@@ -121,7 +121,7 @@ function classifyUserIntent(input: string): {
         { labelKey: 'chatbot.actions.findSpecialist', page: 'doctors' },
         { labelKey: 'chatbot.actions.readDiagnosisGuide', page: 'education' },
       ],
-    }
+    };
   }
 
   // What is PCOS (EN / SI / TA)
@@ -136,7 +136,7 @@ function classifyUserIntent(input: string): {
         { labelKey: 'chatbot.actions.exploreEducation', page: 'education' },
         { labelKey: 'chatbot.actions.startAiScan', page: 'scan' },
       ],
-    }
+    };
   }
 
   // Symptoms (EN / SI / TA)
@@ -151,7 +151,7 @@ function classifyUserIntent(input: string): {
         { labelKey: 'chatbot.actions.symptomsAnd3d', page: 'education' },
         { labelKey: 'chatbot.actions.findSpecialist', page: 'doctors' },
       ],
-    }
+    };
   }
 
   // AI Scan workflow (EN / SI / TA)
@@ -163,7 +163,7 @@ function classifyUserIntent(input: string): {
     return {
       replyKey: 'chatbot.replies.aiScan',
       actions: [{ labelKey: 'chatbot.actions.openScanWorkspace', page: 'scan' }],
-    }
+    };
   }
 
   // Doctors / Specialists (EN / SI / TA)
@@ -175,7 +175,7 @@ function classifyUserIntent(input: string): {
     return {
       replyKey: 'chatbot.replies.doctors',
       actions: [{ labelKey: 'chatbot.actions.browseDirectory', page: 'doctors' }],
-    }
+    };
   }
 
   // Diet / Exercise / Lifestyle (EN / SI / TA)
@@ -187,7 +187,7 @@ function classifyUserIntent(input: string): {
     return {
       replyKey: 'chatbot.replies.lifestyle',
       actions: [{ labelKey: 'chatbot.actions.nutritionAndExercise', page: 'education' }],
-    }
+    };
   }
 
   // Privacy / Data deletion (EN / SI / TA)
@@ -199,7 +199,7 @@ function classifyUserIntent(input: string): {
     return {
       replyKey: 'chatbot.replies.privacy',
       actions: [{ labelKey: 'chatbot.actions.goToScan', page: 'scan' }],
-    }
+    };
   }
 
   // Friendly small talk: greetings, thanks, goodbye (EN / SI / TA)
@@ -208,15 +208,19 @@ function classifyUserIntent(input: string): {
       q
     )
   ) {
-    return { replyKey: 'chatbot.replies.greeting' }
+    return { replyKey: 'chatbot.replies.greeting' };
   }
 
   if (/(thank\s*you|thanks|thx|tysm|ස්තූතියි|නන්ද්‍රි|நன்றி)/.test(q)) {
-    return { replyKey: 'chatbot.replies.thanks' }
+    return { replyKey: 'chatbot.replies.thanks' };
   }
 
-  if (/^(bye|goodbye|see\s+you|take\s+care|gn|good\s*night|ගිහින්\s+එන්නම්|පොයි\s+வரேன்|போய்\s+வரேன்)/.test(q)) {
-    return { replyKey: 'chatbot.replies.goodbye' }
+  if (
+    /^(bye|goodbye|see\s+you|take\s+care|gn|good\s*night|ගිහින්\s+එන්නම්|පොයි\s+வரேன்|போய்\s+வரேன்)/.test(
+      q
+    )
+  ) {
+    return { replyKey: 'chatbot.replies.goodbye' };
   }
 
   return {
@@ -226,53 +230,53 @@ function classifyUserIntent(input: string): {
       { labelKey: 'chatbot.actions.exploreEducation', page: 'education' },
       { labelKey: 'chatbot.actions.findSpecialist', page: 'doctors' },
     ],
-  }
+  };
 }
 
 export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
-  const { t, i18n } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
-  const [showTooltip, setShowTooltip] = useState(true)
-  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE])
-  const [input, setInput] = useState('')
-  const [isTyping, setIsTyping] = useState(false)
-  const [previousInteractionId, setPreviousInteractionId] = useState<string | null>(null)
-  const endRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const { t, i18n } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const [showTooltip, setShowTooltip] = useState(true);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [previousInteractionId, setPreviousInteractionId] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const lang = i18n.resolvedLanguage || i18n.language || 'en'
+  const lang = i18n.resolvedLanguage || i18n.language || 'en';
   const suggestedQuestions = t('chatbot.suggestedQuestions', {
     returnObjects: true,
-  }) as string[]
+  }) as string[];
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowTooltip(false), 7000)
-    return () => window.clearTimeout(timer)
-  }, [])
+    const timer = window.setTimeout(() => setShowTooltip(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
-      endRef.current?.scrollIntoView({ behavior: 'smooth' })
-      window.setTimeout(() => inputRef.current?.focus(), 200)
+      endRef.current?.scrollIntoView({ behavior: 'smooth' });
+      window.setTimeout(() => inputRef.current?.focus(), 200);
     }
-  }, [isOpen, messages, isTyping])
+  }, [isOpen, messages, isTyping]);
 
   const sendMessage = async (textToSend: string) => {
-    const trimmed = textToSend.trim()
-    if (!trimmed || isTyping) return
+    const trimmed = textToSend.trim();
+    if (!trimmed || isTyping) return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
       text: trimmed,
       createdAt: new Date(),
-    }
+    };
 
-    setMessages((prev) => [...prev, userMsg])
-    setInput('')
-    setIsTyping(true)
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
+    setIsTyping(true);
 
-    const localIntent = classifyUserIntent(trimmed)
+    const localIntent = classifyUserIntent(trimmed);
 
     // Always handle urgent safety, strict ML/system restrictions, and creator identity immediately
     if (
@@ -291,10 +295,10 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
             actions: localIntent.actions,
             isUrgent: localIntent.isUrgent,
           },
-        ])
-        setIsTyping(false)
-      }, 350)
-      return
+        ]);
+        setIsTyping(false);
+      }, 350);
+      return;
     }
 
     try {
@@ -306,19 +310,19 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
           language: lang.split('-')[0],
           previousInteractionId,
         }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (response.ok && data?.success && data?.reply) {
         if (data.interactionId) {
-          setPreviousInteractionId(data.interactionId)
+          setPreviousInteractionId(data.interactionId);
         }
         const shouldAttachActions =
           localIntent.replyKey !== 'chatbot.replies.fallback' &&
           localIntent.replyKey !== 'chatbot.replies.greeting' &&
           localIntent.replyKey !== 'chatbot.replies.thanks' &&
-          localIntent.replyKey !== 'chatbot.replies.goodbye'
+          localIntent.replyKey !== 'chatbot.replies.goodbye';
         setMessages((prev) => [
           ...prev,
           {
@@ -328,9 +332,9 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
             createdAt: new Date(),
             actions: shouldAttachActions ? localIntent.actions : undefined,
           },
-        ])
-        setIsTyping(false)
-        return
+        ]);
+        setIsTyping(false);
+        return;
       }
     } catch {
       // Fall back cleanly to reviewed local knowledge base if backend / API key is not ready yet
@@ -346,27 +350,27 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
         actions: localIntent.actions,
         isUrgent: localIntent.isUrgent,
       },
-    ])
-    setIsTyping(false)
-  }
+    ]);
+    setIsTyping(false);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    sendMessage(input)
-  }
+    e.preventDefault();
+    sendMessage(input);
+  };
 
   const handleClear = () => {
-    setMessages([WELCOME_MESSAGE])
-    setPreviousInteractionId(null)
-    setIsTyping(false)
-  }
+    setMessages([WELCOME_MESSAGE]);
+    setPreviousInteractionId(null);
+    setIsTyping(false);
+  };
 
   const handleNavigate = (page: string) => {
-    setActivePage(page)
+    setActivePage(page);
     if (window.innerWidth < 640) {
-      setIsOpen(false)
+      setIsOpen(false);
     }
-  }
+  };
 
   return (
     <>
@@ -396,8 +400,8 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
             <motion.button
               type="button"
               onClick={() => {
-                setIsOpen(true)
-                setShowTooltip(false)
+                setIsOpen(true);
+                setShowTooltip(false);
               }}
               aria-label={t('chatbot.openAssistant')}
               initial={{ scale: 0.85, opacity: 0 }}
@@ -486,11 +490,11 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
             {/* Messages Area */}
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
               {messages.map((msg) => {
-                const isUser = msg.role === 'user'
-                const renderedText = msg.textKey ? t(msg.textKey) : msg.text || ''
+                const isUser = msg.role === 'user';
+                const renderedText = msg.textKey ? t(msg.textKey) : msg.text || '';
                 const renderedTime = msg.createdAt
                   ? formatLocalizedTime(msg.createdAt, lang)
-                  : t('chatbot.justNow')
+                  : t('chatbot.justNow');
 
                 return (
                   <motion.div
@@ -505,8 +509,8 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
                         isUser
                           ? 'ovacare-gradient-bg rounded-br-md font-medium text-[#12111E]'
                           : msg.isUrgent
-                          ? 'rounded-bl-md border border-[#F17F91]/40 bg-[#F17F91]/10 text-[#F4F0FA]'
-                          : 'rounded-bl-md border border-[#302B43] bg-[#242037] text-[#F4F0FA]'
+                            ? 'rounded-bl-md border border-[#F17F91]/40 bg-[#F17F91]/10 text-[#F4F0FA]'
+                            : 'rounded-bl-md border border-[#302B43] bg-[#242037] text-[#F4F0FA]'
                       }`}
                     >
                       {msg.isUrgent && (
@@ -535,7 +539,7 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
                     </div>
                     <span className="mt-1 px-1 text-[10px] text-[#888197]">{renderedTime}</span>
                   </motion.div>
-                )
+                );
               })}
 
               {/* Suggested questions */}
@@ -574,10 +578,7 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
             </div>
 
             {/* Composer */}
-            <form
-              onSubmit={handleSubmit}
-              className="border-t border-[#302B43] bg-[#171524] p-3"
-            >
+            <form onSubmit={handleSubmit} className="border-t border-[#302B43] bg-[#171524] p-3">
               <div className="flex items-center gap-2 rounded-2xl border border-[#302B43] bg-[#12111E] px-3 py-1.5 focus-within:border-[#908BFA]">
                 <input
                   ref={inputRef}
@@ -602,5 +603,5 @@ export function OvaCareChatbot({ setActivePage }: OvaCareChatbotProps) {
         )}
       </AnimatePresence>
     </>
-  )
+  );
 }

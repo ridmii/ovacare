@@ -1,1 +1,1 @@
-export type TranslationResource = Record<string, unknown>
+export type TranslationResource = Record<string, unknown>;

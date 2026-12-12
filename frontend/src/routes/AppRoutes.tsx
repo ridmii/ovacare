@@ -1,9 +1,9 @@
-import React, { Suspense } from 'react'
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
-import { Navbar } from '../components/Navbar'
-import { Footer } from '../components/Footer'
-import { PageLoader } from '../components/PageLoader'
-import { OvaCareChatbot } from '../components/OvaCareChatbot'
+import React, { Suspense } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navbar } from '../components/Navbar';
+import { Footer } from '../components/Footer';
+import { PageLoader } from '../components/PageLoader';
+import { OvaCareChatbot } from '../components/OvaCareChatbot';
 import {
   HomePage,
   ScanPage,
@@ -15,29 +15,29 @@ import {
   SignupPage,
   ProfilePage,
   ResetPasswordPage,
-} from './lazyPages'
+} from './lazyPages';
 
 function pageFromPath(pathname: string): string {
-  if (pathname.startsWith('/login')) return 'login'
-  if (pathname.startsWith('/signup')) return 'signup'
-  if (pathname.startsWith('/scan')) return 'scan'
-  if (pathname.startsWith('/education')) return 'education'
-  if (pathname.startsWith('/doctors') || pathname.startsWith('/booking')) return 'doctors'
-  return 'home'
+  if (pathname.startsWith('/login')) return 'login';
+  if (pathname.startsWith('/signup')) return 'signup';
+  if (pathname.startsWith('/scan')) return 'scan';
+  if (pathname.startsWith('/education')) return 'education';
+  if (pathname.startsWith('/doctors') || pathname.startsWith('/booking')) return 'doctors';
+  return 'home';
 }
 
 function LazyPage({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<PageLoader />}>{children}</Suspense>
+  return <Suspense fallback={<PageLoader />}>{children}</Suspense>;
 }
 
 export function AppRoutes() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const activePage = pageFromPath(location.pathname)
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activePage = pageFromPath(location.pathname);
   const isAuthRoute =
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/signup') ||
-    location.pathname.startsWith('/reset-password')
+    location.pathname.startsWith('/reset-password');
 
   const setActivePage = (page: string) => {
     const routes: Record<string, string> = {
@@ -48,9 +48,9 @@ export function AppRoutes() {
       login: '/login',
       signup: '/signup',
       profile: '/profile',
-    }
-    navigate(routes[page] || '/')
-  }
+    };
+    navigate(routes[page] || '/');
+  };
 
   return (
     <div className="min-h-screen bg-[#12111E] font-sans text-[#F4F0FA] selection:bg-[#908BFA]/30 selection:text-[#F4F0FA]">
@@ -144,5 +144,5 @@ export function AppRoutes() {
       {!isAuthRoute && <Footer setActivePage={setActivePage} />}
       {!isAuthRoute && <OvaCareChatbot setActivePage={setActivePage} />}
     </div>
-  )
+  );
 }

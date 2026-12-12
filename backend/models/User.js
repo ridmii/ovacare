@@ -7,8 +7,8 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, default: null }, // null for Google-only users
     googleId: { type: String, default: null },
-    avatar: { type: String, default: null },         // URL (Google avatar or uploaded)
-    profileImage: { type: String, default: null },   // user-uploaded image path
+    avatar: { type: String, default: null }, // URL (Google avatar or uploaded)
+    profileImage: { type: String, default: null }, // user-uploaded image path
     provider: { type: String, enum: ['local', 'google'], default: 'local' },
     agreedToTerms: { type: Boolean, default: false },
     saveUltrasoundImages: { type: Boolean, default: false },
