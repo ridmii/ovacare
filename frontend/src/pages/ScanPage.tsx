@@ -71,11 +71,12 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
   const [results, setResults] = useState<ScanResults | null>(null)
   const [dragActive, setDragActive] = useState(false)
   const [downloadingPdf, setDownloadingPdf] = useState(false)
+  const [pdfDownloaded, setPdfDownloaded] = useState(false)
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const lang = i18n.resolvedLanguage || i18n.language || 'en'
-  const currentStep = results ? 3 : analyzing ? 2 : uploadedFile ? 1 : 0
+  const currentStep = results ? (pdfDownloaded ? 4 : 3) : analyzing ? 2 : uploadedFile ? 1 : 0
 
   const journeySteps = [
     { id: 0, label: t('scanRedesign.steps.upload') },
@@ -124,6 +125,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
       }
 
       setUploadedFile(file)
+      setPdfDownloaded(false)
       const reader = new FileReader()
       reader.onload = (e) => setPreview(e.target?.result as string)
       reader.readAsDataURL(file)
@@ -149,6 +151,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
     if (!uploadedFile) return
 
     setAnalyzing(true)
+    setPdfDownloaded(false)
     setActionError(null)
     setActionMessage(null)
 
@@ -218,6 +221,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
     setPreview(null)
     setResults(null)
     setAnalyzing(false)
+    setPdfDownloaded(false)
     setActionMessage(null)
     setActionError(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -247,6 +251,7 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
     setActionError(null)
     try {
       await downloadScanReportPdf(reportData)
+      setPdfDownloaded(true)
       setActionMessage(t('scanRedesign.pdfSuccess'))
     } catch (error) {
       console.error('PDF download error:', error)
