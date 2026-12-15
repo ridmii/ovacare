@@ -119,8 +119,14 @@ router.post('/', async (req, res) => {
     try {
       slotCheck = await doctorsRouter.isSlotAvailable(doctorId, dateStr, timeSlot.trim());
     } catch (slotErr) {
-      console.error('POST /api/bookings – slot availability check failed:', slotErr.message, slotErr.stack);
-      return res.status(500).json({ error: 'Failed to check slot availability. Please try again.' });
+      console.error(
+        'POST /api/bookings – slot availability check failed:',
+        slotErr.message,
+        slotErr.stack
+      );
+      return res
+        .status(500)
+        .json({ error: 'Failed to check slot availability. Please try again.' });
     }
 
     if (!slotCheck.ok) {
@@ -188,7 +194,7 @@ router.get('/:id', async (req, res) => {
 router.patch('/:id', requireAuth, async (req, res) => {
   try {
     const { appointmentDate, timeSlot } = req.body;
-    
+
     if (!appointmentDate || !timeSlot) {
       return res.status(400).json({ error: 'appointmentDate and timeSlot are required' });
     }
@@ -217,7 +223,11 @@ router.patch('/:id', requireAuth, async (req, res) => {
         ? appointmentDate
         : parsedDate.toISOString().slice(0, 10);
 
-    const slotCheck = await doctorsRouter.isSlotAvailable(booking.doctorId, dateStr, timeSlot.trim());
+    const slotCheck = await doctorsRouter.isSlotAvailable(
+      booking.doctorId,
+      dateStr,
+      timeSlot.trim()
+    );
     if (!slotCheck.ok) {
       return res.status(slotCheck.status).json({ error: slotCheck.error });
     }

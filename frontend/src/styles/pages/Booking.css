@@ -1,8 +1,8 @@
 .booking-page {
   min-height: calc(100vh - 5rem);
   padding: 2.5rem 1rem 5rem;
-  background: #12111E;
-  color: #F4F0FA;
+  background: #12111e;
+  color: #f4f0fa;
 }
 
 .booking-container {
@@ -19,12 +19,12 @@
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 2.15rem;
   font-weight: 800;
-  color: #F4F0FA;
+  color: #f4f0fa;
   margin-bottom: 0.5rem;
 }
 
 .booking-header p {
-  color: #B8B1CC;
+  color: #b8b1cc;
   font-size: 1rem;
 }
 
@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #908BFA;
+  color: #908bfa;
   font-weight: 600;
   font-size: 0.9rem;
   text-decoration: none;
@@ -41,7 +41,7 @@
 }
 
 .booking-back-link:hover {
-  color: #F18BAF;
+  color: #f18baf;
 }
 
 .booking-layout {
@@ -65,7 +65,7 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #908BFA;
+  color: #908bfa;
   margin-bottom: 1rem;
   font-weight: 700;
 }
@@ -74,12 +74,12 @@
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #F4F0FA;
+  color: #f4f0fa;
   margin-bottom: 0.35rem;
 }
 
 .booking-doctor-specialty {
-  color: #B18CF5;
+  color: #b18cf5;
   font-weight: 500;
   margin-bottom: 1rem;
 }
@@ -89,7 +89,7 @@
   flex-direction: column;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: #B8B1CC;
+  color: #b8b1cc;
   margin-bottom: 1rem;
 }
 
@@ -114,7 +114,7 @@
   display: block;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #F4F0FA;
+  color: #f4f0fa;
   margin-bottom: 0.5rem;
 }
 
@@ -123,10 +123,10 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.75rem 1rem;
-  border: 1px solid #302B43;
+  border: 1px solid #302b43;
   border-radius: 0.75rem;
   background: #171524;
-  color: #908BFA;
+  color: #908bfa;
 }
 
 .booking-date-input-wrap input {
@@ -134,7 +134,7 @@
   border: none;
   background: transparent;
   font-size: 0.95rem;
-  color: #F4F0FA;
+  color: #f4f0fa;
   color-scheme: dark;
 }
 
@@ -154,9 +154,9 @@
   gap: 0.4rem;
   padding: 0.6rem 0.95rem;
   border-radius: 0.75rem;
-  border: 1px solid #302B43;
+  border: 1px solid #302b43;
   background: #171524;
-  color: #B8B1CC;
+  color: #b8b1cc;
   font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
@@ -164,14 +164,14 @@
 }
 
 .booking-slot-btn:hover {
-  border-color: #908BFA;
+  border-color: #908bfa;
   background: #242037;
-  color: #F4F0FA;
+  color: #f4f0fa;
 }
 
 .booking-slot-btn.selected {
-  background: linear-gradient(110deg, #908BFA 0%, #B18CF5 55%, #F18BAF 100%);
-  color: #12111E;
+  background: linear-gradient(110deg, #908bfa 0%, #b18cf5 55%, #f18baf 100%);
+  color: #12111e;
   font-weight: 700;
   border-color: transparent;
 }
@@ -182,11 +182,11 @@
 .booking-form textarea {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 1px solid #302B43;
+  border: 1px solid #302b43;
   border-radius: 0.75rem;
   background: #171524;
   font-size: 0.95rem;
-  color: #F4F0FA;
+  color: #f4f0fa;
 }
 
 .booking-form input::placeholder,
@@ -197,7 +197,7 @@
 .booking-form input:focus,
 .booking-form textarea:focus {
   outline: none;
-  border-color: #908BFA;
+  border-color: #908bfa;
   box-shadow: 0 0 0 3px rgba(144, 139, 250, 0.2);
 }
 
@@ -206,7 +206,7 @@
   border-radius: 0.75rem;
   background: rgba(241, 127, 145, 0.12);
   border: 1px solid rgba(241, 127, 145, 0.35);
-  color: #F17F91;
+  color: #f17f91;
   font-size: 0.9rem;
 }
 
@@ -222,14 +222,14 @@
   justify-content: center;
   gap: 1rem;
   min-height: 50vh;
-  color: #B8B1CC;
+  color: #b8b1cc;
 }
 
 .booking-spinner {
   width: 2.5rem;
   height: 2.5rem;
   animation: booking-spin 1s linear infinite;
-  color: #908BFA;
+  color: #908bfa;
 }
 
 .booking-spinner-inline {
@@ -240,8 +240,12 @@
 }
 
 @keyframes booking-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .booking-error-card {
@@ -276,7 +280,7 @@
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 1.75rem;
   font-weight: 800;
-  color: #F4F0FA;
+  color: #f4f0fa;
   margin-bottom: 0.75rem;
 }
 
@@ -286,18 +290,18 @@
   background: rgba(88, 201, 149, 0.12);
   border: 1px solid rgba(88, 201, 149, 0.35);
   border-radius: 0.75rem;
-  color: #58C995;
+  color: #58c995;
   font-size: 0.9rem;
 }
 
 .booking-confirmation-message {
-  color: #B8B1CC;
+  color: #b8b1cc;
   margin-bottom: 2rem;
 }
 
 .booking-confirmation-details {
   text-align: left;
-  border: 1px solid #302B43;
+  border: 1px solid #302b43;
   border-radius: 1rem;
   overflow: hidden;
   margin-bottom: 1.5rem;
@@ -309,7 +313,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.9rem 1.25rem;
-  border-bottom: 1px solid #302B43;
+  border-bottom: 1px solid #302b43;
   font-size: 0.92rem;
 }
 
@@ -322,7 +326,7 @@
 }
 
 .booking-detail-row strong {
-  color: #F4F0FA;
+  color: #f4f0fa;
   text-align: right;
   word-break: break-word;
 }
@@ -332,7 +336,7 @@
   border-radius: 0.75rem;
   background: rgba(144, 139, 250, 0.12);
   border: 1px solid rgba(144, 139, 250, 0.35);
-  color: #F4F0FA;
+  color: #f4f0fa;
   font-size: 0.9rem;
   margin-bottom: 1.5rem;
 }
@@ -345,13 +349,13 @@
 }
 
 .booking-back-doctors {
-  color: #908BFA;
+  color: #908bfa;
   font-weight: 600;
   text-decoration: none;
 }
 
 .booking-back-doctors:hover {
-  color: #F18BAF;
+  color: #f18baf;
 }
 
 @media print {

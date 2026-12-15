@@ -1,4 +1,4 @@
-import type { TranslationResource } from '../types'
+import type { TranslationResource } from '../types';
 
 export const siOverrides: Partial<TranslationResource> = {
   navbar: {
@@ -25,12 +25,10 @@ export const siOverrides: Partial<TranslationResource> = {
     aboutUs: 'අප ගැන',
     careers: 'Careers',
     whatsappChannel: 'OvaCare WhatsApp',
-    newsletterDescription:
-      'නවතම සෞඛ්‍ය උපදෙස් සහ යාවත්කාලීන සඳහා අපගේ පුවත් පත්‍රිකාවට දායක වන්න.',
+    newsletterDescription: 'නවතම සෞඛ්‍ය උපදෙස් සහ යාවත්කාලීන සඳහා අපගේ පුවත් පත්‍රිකාවට දායක වන්න.',
     newsletterPlaceholder: 'ඔබගේ විද්‍යුත් තැපෑල ඇතුළත් කරන්න',
     newsletterSubscribe: 'Subscribe to newsletter',
-    newsletterSuccess:
-      "You're subscribed! Check your inbox for a confirmation email.",
+    newsletterSuccess: "You're subscribed! Check your inbox for a confirmation email.",
     newsletterAlreadySubscribed: "You're already subscribed to our newsletter.",
     newsletterError: 'Could not subscribe right now. Please try again.',
     newsletterInvalidEmail: 'Please enter a valid email address.',
@@ -99,8 +97,7 @@ export const siOverrides: Partial<TranslationResource> = {
       {
         icon: '🎓',
         title: 'අධ්‍යාපනික මධ්‍යස්ථානය',
-        description:
-          'PCOS රෝග ලක්ෂණ, ප්‍රතිකාර සහ ජීවන රටා කළමනාකරණය පිළිබඳ සම්පූර්ණ මගපෙන්වීම්.',
+        description: 'PCOS රෝග ලක්ෂණ, ප්‍රතිකාර සහ ජීවන රටා කළමනාකරණය පිළිබඳ සම්පූර්ණ මගපෙන්වීම්.',
       },
       {
         icon: '👩‍⚕️',
@@ -148,8 +145,7 @@ export const siOverrides: Partial<TranslationResource> = {
     },
     ctaSection: {
       title: 'ඔබගේ සෞඛ්‍යය පාලනය කරගැනීමට සූදානම්ද?',
-      subtitle:
-        'තම PCOS තත්වය early හඳුනාගෙන ක්‍රියා කළ දහස් ගණනක් කාන්තාවන් සමඟ එක්වන්න.',
+      subtitle: 'තම PCOS තත්වය early හඳුනාගෙන ක්‍රියා කළ දහස් ගණනක් කාන්තාවන් සමඟ එක්වන්න.',
       primaryButton: 'නිදහස් විශ්ලේෂණය ආරම්භ කරන්න',
       secondaryButton: 'විශේෂඥයින් සොයන්න',
     },
@@ -162,7 +158,8 @@ export const siOverrides: Partial<TranslationResource> = {
       title: 'අපගේ පරිශීලකයින් පවසන දේ',
       testimonials: [
         {
-          quote: 'වෙබ් අඩවියට සෞඛ්‍ය උපදෙස්, ලිපි සහ වීඩියෝ එකතු කිරීම ගැන ස්තූතියි. එය ඉතා ප්‍රයෝජනවත් විය. මෙය කිරීම ගැන විශේෂයෙන් ස්තූතියි.',
+          quote:
+            'වෙබ් අඩවියට සෞඛ්‍ය උපදෙස්, ලිපි සහ වීඩියෝ එකතු කිරීම ගැන ස්තූතියි. එය ඉතා ප්‍රයෝජනවත් විය. මෙය කිරීම ගැන විශේෂයෙන් ස්තූතියි.',
           author: 'නතාෂා අල්විස්',
         },
         {
@@ -170,11 +167,13 @@ export const siOverrides: Partial<TranslationResource> = {
           author: 'සුපුලි දිබේර',
         },
         {
-          quote: 'ස්කෑන් වාර්තාව තේරුම් ගැනීමට පහසු වූ අතර ඉක්මනින් ප්‍රතිකාර ලබා ගැනීමට මට විශ්වාසයක් ලබා දුන්නේය.',
+          quote:
+            'ස්කෑන් වාර්තාව තේරුම් ගැනීමට පහසු වූ අතර ඉක්මනින් ප්‍රතිකාර ලබා ගැනීමට මට විශ්වාසයක් ලබා දුන්නේය.',
           author: 'අමායා වීරසිංහ',
         },
         {
-          quote: 'අවසානයේ මට ඇහුම්කන් දෙන බවක් දැනුණි. OvaCare විසින් ව්‍යාකූල රෝග විනිශ්චයක් පැහැදිලි සහ කළමනාකරණය කළ හැකි බවට පත් කළේය.',
+          quote:
+            'අවසානයේ මට ඇහුම්කන් දෙන බවක් දැනුණි. OvaCare විසින් ව්‍යාකූල රෝග විනිශ්චයක් පැහැදිලි සහ කළමනාකරණය කළ හැකි බවට පත් කළේය.',
           author: 'නයෝමි පෙරේරා',
         },
       ],
@@ -183,7 +182,8 @@ export const siOverrides: Partial<TranslationResource> = {
 
   scan: {
     pageTitle: 'AI අල්ට්‍රාසවුන්ඩ් විශ්ලේෂණය',
-    pageSubtitle: 'ඔබගේ ඩිම්බකෝෂ අල්ට්‍රාසවුන්ඩ් ස්කෑන් ආරක්ෂිතව උඩුගත කර තත්පර කිහිපයකින් AI බලයෙන් ක්‍රියාත්මක වන විශ්ලේෂණ ලබා ගන්න.',
+    pageSubtitle:
+      'ඔබගේ ඩිම්බකෝෂ අල්ට්‍රාසවුන්ඩ් ස්කෑන් ආරක්ෂිතව උඩුගත කර තත්පර කිහිපයකින් AI බලයෙන් ක්‍රියාත්මක වන විශ්ලේෂණ ලබා ගන්න.',
     analyzeButton: 'ස්කෑන් එක විශ්ලේෂණය කරන්න',
     analyzingButton: 'විශ්ලේෂණය කරමින්...',
     uploadSection: {
@@ -233,7 +233,8 @@ export const siOverrides: Partial<TranslationResource> = {
       'PCOS සලකුණු විශ්ලේෂණය කරමින්...',
       'විශ්වාසනීය ලකුණු ජනනය කරමින්...',
     ],
-    analyzingSubtitle: 'ඔබේ අල්ට්‍රා සවුන්ඩ් අපගේ උසස් ස්නායුක ජාලය මගින් සැකසෙමින් පවතී. මේ සඳහා සාමාන්‍යයෙන් තත්පර 30-60 ක් ගතවේ.',
+    analyzingSubtitle:
+      'ඔබේ අල්ට්‍රා සවුන්ඩ් අපගේ උසස් ස්නායුක ජාලය මගින් සැකසෙමින් පවතී. මේ සඳහා සාමාන්‍යයෙන් තත්පර 30-60 ක් ගතවේ.',
     technicalDetails: {
       title: 'AI විශ්ලේෂණ',
       follicleSize: 'ෆොලිකල් ප්‍රමාණය:',
@@ -298,7 +299,7 @@ export const siOverrides: Partial<TranslationResource> = {
       features: [
         { title: 'ආරක්ෂිත සහ රහසිගත', text: 'ඔබගේ දත්ත සංකේතනය කර සුරක්ෂිත කර ඇත' },
         { title: 'ප්‍රවීණ වෛද්‍යවරු', text: 'සත්‍යාපනය කළ විශේෂඥයින් සමඟ සම්බන්ධ වන්න' },
-        { title: 'වේගවත් ප්‍රතිඵල', text: 'විනාඩි කිහිපයකින් ඔබගේ විශ්ලේෂණය ලබාගන්න' }
+        { title: 'වේගවත් ප්‍රතිඵල', text: 'විනාඩි කිහිපයකින් ඔබගේ විශ්ලේෂණය ලබාගන්න' },
       ],
       title: 'ඇතුල් වන්න',
       subtitle: 'ඔබගේ ගිණුමට පිවිසෙන්න',
@@ -311,7 +312,7 @@ export const siOverrides: Partial<TranslationResource> = {
       passwordPlaceholder: '••••••••',
       rememberMe: 'මාව මතක තබා ගන්න',
       submitButton: 'ඇතුල් වන්න',
-      noAccount: "ගිණුමක් නැද්ද?",
+      noAccount: 'ගිණුමක් නැද්ද?',
       signupLink: 'ලියාපදිංචි වන්න',
       errorGoogle: 'Google පිවිසුම අසාර්ථක විය. නැවත උත්සාහ කරන්න.',
       success: 'සාර්ථකව ඇතුල් විය!',
@@ -319,11 +320,12 @@ export const siOverrides: Partial<TranslationResource> = {
     signup: {
       badge: 'OvaCare වෙත එක්වන්න',
       heroTitle: 'ඔබගේ ගමන අරඹන්න',
-      heroSubtitle: 'ඔබගේ ප්‍රජනන සෞඛ්‍යය නිරීක්ෂණය කිරීමට සහ AI-බලයෙන් යුත් insight ලබාගැනීමට ගිණුමක් සාදන්න.',
+      heroSubtitle:
+        'ඔබගේ ප්‍රජනන සෞඛ්‍යය නිරීක්ෂණය කිරීමට සහ AI-බලයෙන් යුත් insight ලබාගැනීමට ගිණුමක් සාදන්න.',
       features: [
         { title: 'ආරක්ෂිත සහ රහසිගත', text: 'ඔබගේ දත්ත සංකේතනය කර සුරක්ෂිත කර ඇත' },
         { title: 'AI-බලයෙන්', text: 'නිවැරදි insight සඳහා උසස් විශ්ලේෂණ' },
-        { title: 'වේගවත් ප්‍රතිඵල', text: 'විනාඩි කිහිපයකින් ඔබගේ විශ්ලේෂණය ලබාගන්න' }
+        { title: 'වේගවත් ප්‍රතිඵල', text: 'විනාඩි කිහිපයකින් ඔබගේ විශ්ලේෂණය ලබාගන්න' },
       ],
       title: 'ගිණුමක් සාදන්න',
       subtitle: 'ආරම්භ කිරීමට ලියාපදිංචි වන්න',
@@ -339,12 +341,13 @@ export const siOverrides: Partial<TranslationResource> = {
       emailPlaceholder: 'you@example.com',
       passwordLabel: 'මුරපදය',
       passwordPlaceholder: 'ශක්තිමත් මුරපදයක් සාදන්න',
-      privacyNote: 'ලියාපදිංචි වීමෙන්, ඔබගේ දත්ත අපගේ රහස්‍යතා ප්‍රතිපත්තියට අනුව ආරක්ෂිතව සැකසීමට ඔබ එකඟ වේ.',
+      privacyNote:
+        'ලියාපදිංචි වීමෙන්, ඔබගේ දත්ත අපගේ රහස්‍යතා ප්‍රතිපත්තියට අනුව ආරක්ෂිතව සැකසීමට ඔබ එකඟ වේ.',
       agreeTerms: 'මම සේවා කොන්දේසි සහ රහස්‍යතා ප්‍රතිපත්තියට එකඟ වෙමි',
       submitButton: 'ගිණුම සාදන්න',
       alreadyHaveAccount: 'දැනටමත් ගිණුමක් තිබේද?',
       loginLink: 'ඇතුල් වන්න',
-    }
+    },
   },
 
   profile: {
@@ -382,7 +385,8 @@ export const siOverrides: Partial<TranslationResource> = {
       privacySettings: 'රහස්‍යතා සැකසුම්',
       saveUltrasound: 'අල්ට්‍රාසවුන්ඩ් ස්කෑන් රූප සුරකින්න',
       controlData: 'OvaCare මත ඔබගේ සෞඛ්‍ය දත්ත භාවිතා කරන සහ ගබඩා කරන ආකාරය පාලනය කරන්න.',
-      allowStorage: 'AI නිරවද්‍යතාව වැඩි දියුණු කිරීමට සහ අනාගත ස්කෑන් සැසඳීම් සබල කිරීමට අපගේ ආරක්ෂිත දත්ත ගබඩාවේ ඔබ උඩුගත කළ අල්ට්‍රා සවුන්ඩ් පින්තූර ගබඩා කිරීමට OvaCare හට ඉඩ දෙන්න. ඔබට ඕනෑම වේලාවක මෙය වෙනස් කළ හැක.',
+      allowStorage:
+        'AI නිරවද්‍යතාව වැඩි දියුණු කිරීමට සහ අනාගත ස්කෑන් සැසඳීම් සබල කිරීමට අපගේ ආරක්ෂිත දත්ත ගබඩාවේ ඔබ උඩුගත කළ අල්ට්‍රා සවුන්ඩ් පින්තූර ගබඩා කිරීමට OvaCare හට ඉඩ දෙන්න. ඔබට ඕනෑම වේලාවක මෙය වෙනස් කළ හැක.',
       imagesWillBeSaved: '✓ පින්තූර සුරැකෙනු ඇත',
       imagesWillNotBeSaved: '✗ පින්තූර සුරැකෙන්නේ නැත',
       whatWeAlwaysStore: 'අපි සැමවිටම ගබඩා කරන දේ',
@@ -397,7 +401,8 @@ export const siOverrides: Partial<TranslationResource> = {
 
   education: {
     pageTitle: 'PCOS අධ්‍යාපන මධ්‍යස්ථානය',
-    pageSubtitle: 'PCOS තේරුම් ගැනීමට සහ කළමනාකරණය කිරීමට විස්තාරාත්මක සම්පත්. ඔබගේ සෞඛ්‍ය ගමන සවිබල ගැන්වීම සඳහා විශේෂඥයින් විසින් සකසන ලද අන්තර්ගතය.',
+    pageSubtitle:
+      'PCOS තේරුම් ගැනීමට සහ කළමනාකරණය කිරීමට විස්තාරාත්මක සම්පත්. ඔබගේ සෞඛ්‍ය ගමන සවිබල ගැන්වීම සඳහා විශේෂඥයින් විසින් සකසන ලද අන්තර්ගතය.',
     tabs: [
       { id: 'overview', label: 'PCOS දළ විශ්ලේෂණය', icon: 'BookOpen' },
       { id: 'nutrition', label: 'පෝෂණය', icon: 'Apple' },
@@ -407,7 +412,8 @@ export const siOverrides: Partial<TranslationResource> = {
     ],
     overview: {
       understandingPcos: 'PCOS තේරුම් ගැනීම',
-      introText: 'Polycystic Ovary Syndrome (PCOS) යනු ප්‍රජනන වයසේ පසුවන කාන්තාවන් 10 දෙනෙකුගෙන් එක් අයෙකුට බලපාන හෝමෝන ආබාධයකි. මෙය ඩිම්බකෝෂ වල ඇතිවන තත්වයක් පමණක් නොව සංකීර්ණ පරිවෘත්තීය හා හෝමෝන තත්වයකි.',
+      introText:
+        'Polycystic Ovary Syndrome (PCOS) යනු ප්‍රජනන වයසේ පසුවන කාන්තාවන් 10 දෙනෙකුගෙන් එක් අයෙකුට බලපාන හෝමෝන ආබාධයකි. මෙය ඩිම්බකෝෂ වල ඇතිවන තත්වයක් පමණක් නොව සංකීර්ණ පරිවෘත්තීය හා හෝමෝන තත්වයකි.',
       keyStatistics: 'ප්‍රධාන සංඛ්‍යාලේඛන:',
       stats: [
         'ලොව පුරා කාන්තාවන්ගෙන් 6-12% කට බලපායි',
@@ -429,10 +435,17 @@ export const siOverrides: Partial<TranslationResource> = {
       diagnosisCriteria: 'රෝග විනිශ්චය නිර්ණායක (Rotterdam නිර්ණායක)',
       diagnosisCriteriaItems: [
         { title: 'ඩිම්බ මෝචනය අක්‍රිය වීම', description: 'අක්‍රමවත් හෝ නොමැති ඩිම්බ මෝචනය' },
-        { title: 'සායනික/ජෛව රසායනික සලකුණු', description: 'ඉහළ ඇන්ඩ්‍රොජන් මට්ටම් හෝ අධික රෝම වර්ධනය' },
-        { title: 'බහුඅවයවික ඩිම්බකෝෂ (Polycystic Ovaries)', description: 'අල්ට්‍රාසවුන්ඩ් පරීක්ෂණයේදී පෝෂක 12+ හෝ වැඩි ඩිම්බකෝෂ පරිමාව' },
+        {
+          title: 'සායනික/ජෛව රසායනික සලකුණු',
+          description: 'ඉහළ ඇන්ඩ්‍රොජන් මට්ටම් හෝ අධික රෝම වර්ධනය',
+        },
+        {
+          title: 'බහුඅවයවික ඩිම්බකෝෂ (Polycystic Ovaries)',
+          description: 'අල්ට්‍රාසවුන්ඩ් පරීක්ෂණයේදී පෝෂක 12+ හෝ වැඩි ඩිම්බකෝෂ පරිමාව',
+        },
       ],
-      diagnosisNote: 'සටහන: PCOS රෝග විනිශ්චය සඳහා සාමාන්‍යයෙන් ඉහත නිර්ණායක 3න් අවම වශයෙන් 2ක් වත් සපුරාලිය යුතු වේ.',
+      diagnosisNote:
+        'සටහන: PCOS රෝග විනිශ්චය සඳහා සාමාන්‍යයෙන් ඉහත නිර්ණායක 3න් අවම වශයෙන් 2ක් වත් සපුරාලිය යුතු වේ.',
       educationalVideos: 'අධ්‍යාපනික වීඩියෝ',
     },
     nutrition: {
@@ -455,7 +468,8 @@ export const siOverrides: Partial<TranslationResource> = {
       ],
       dietPlans: 'PCOS හිතකාමී ආහාර සැලසුම්',
       mealPlans: 'PCOS ආහාර සැලසුම්',
-      mealPlansSubtitle: 'ශ්‍රී ලාංකීය රසයන්ට ගැළපෙන, හෝමෝන සමතුලිත කිරීමට උපකාරී වන ප්‍රායෝගික දෛනික සැලසුම්.',
+      mealPlansSubtitle:
+        'ශ්‍රී ලාංකීය රසයන්ට ගැළපෙන, හෝමෝන සමතුලිත කිරීමට උපකාරී වන ප්‍රායෝගික දෛනික සැලසුම්.',
       generateMealPlanButton: 'PDF ලෙස බාගන්න',
       downloadFullPlan: 'සම්පූර්ණ සැලසුම බාගන්න',
       keyFoods: 'ප්‍රධාන ආහාර:',
@@ -472,7 +486,10 @@ export const siOverrides: Partial<TranslationResource> = {
       videoTitle: 'PCOS: සෑම කාන්තාවක්ම දැනගත යුතු දේ | වෛද්‍යවරයෙකුගේ මිනිත්තු 11 මගපෙන්වීම',
       foodsToAvoidTitle: 'වැළකිය යුතු ආහාර',
       foodsToAvoid: [
-        { category: 'සුදු බත් සහ පිරිපහදු කළ කාබෝහයිඩ්‍රේට්', examples: 'සුදු බත්, සුදු පාන්, පේස්ට්‍රි' },
+        {
+          category: 'සුදු බත් සහ පිරිපහදු කළ කාබෝහයිඩ්‍රේට්',
+          examples: 'සුදු බත්, සුදු පාන්, පේස්ට්‍රි',
+        },
         { category: 'සීනි සහිත ශ්‍රී ලාංකීය රසකැවිලි', examples: 'කැවුම්, අලුවා, පැණි බීම' },
         { category: 'සැකසූ ආහාර', examples: 'ක්ෂණික නූඩ්ල්ස්, බිස්කට්, බැදපු කෑම' },
         { category: 'අධික පොල් නිෂ්පාදන', examples: 'පොල් කිරි අධික ලෙස භාවිතය' },
@@ -481,7 +498,11 @@ export const siOverrides: Partial<TranslationResource> = {
       supplementsTitle: 'නිර්දේශිත පරිපූරක',
       supplementsDisclaimer: 'වෛද්‍ය උපදෙස්: සියලුම පරිපූරක වෛද්‍ය අධීක්ෂණය යටතේ ලබාගත යුතු වේ.',
       supplements: [
-        { name: 'Inositol', benefit: 'ඉන්සියුලින් සංවේදීතාව වැඩි දියුණු කරයි', dosage: 'දිනකට 2-4g' },
+        {
+          name: 'Inositol',
+          benefit: 'ඉන්සියුලින් සංවේදීතාව වැඩි දියුණු කරයි',
+          dosage: 'දිනකට 2-4g',
+        },
         { name: 'Vitamin D', benefit: 'හෝමෝන සමතුලිතතාව', dosage: 'දිනකට 2000-4000 IU' },
         { name: 'Omega-3', benefit: 'ප්‍රදාහය අඩු කරයි', dosage: 'දිනකට 1-2g' },
         { name: 'Magnesium', benefit: 'රුධිර සීනි පාලනය', dosage: 'දිනකට 300-400mg' },
@@ -492,7 +513,11 @@ export const siOverrides: Partial<TranslationResource> = {
         {
           type: 'ශක්තිය පුහුණු කිරීම',
           icon: '💪',
-          benefits: ['මාංශ පේශි වර්ධනය කරයි', 'පරිවෘත්තීය වැඩි දියුණු කරයි', 'ඉන්සියුලින් සංවේදීතාව'],
+          benefits: [
+            'මාංශ පේශි වර්ධනය කරයි',
+            'පරිවෘත්තීය වැඩි දියුණු කරයි',
+            'ඉන්සියුලින් සංවේදීතාව',
+          ],
           examples: ['බර ඉසිලීම', 'ප්‍රතිරෝධක පටි', 'ශරීර බර ව්‍යායාම'],
           frequency: 'සතියකට 2-3 වතාවක්',
         },
@@ -527,7 +552,8 @@ export const siOverrides: Partial<TranslationResource> = {
       weeklyGoal: 'සතිපතා ව්‍යායාම ඉලක්කය',
       weeklyGoals: 'සතිපතා ව්‍යායාම ඉලක්ක',
       weeklyGoalMinutes: 'මිනිත්තු 150',
-      weeklyGoalDescription: 'සතියකට මධ්‍යස්ථ තීව්‍රතාවයකින් යුත් වායුගෝලීය ක්‍රියාකාරකම් සහ දින 2ක බර ඉසිලීමේ ව්‍යායාම',
+      weeklyGoalDescription:
+        'සතියකට මධ්‍යස්ථ තීව්‍රතාවයකින් යුත් වායුගෝලීය ක්‍රියාකාරකම් සහ දින 2ක බර ඉසිලීමේ ව්‍යායාම',
       goals: [
         { type: 'හෘද ක්‍රියාකාරකම්', range: 'සතියකට විනාඩි 75-150' },
         { type: 'ශක්තිය', range: 'සතියකට දින 2-3' },
@@ -547,18 +573,48 @@ export const siOverrides: Partial<TranslationResource> = {
       programWeeks: [
         { week: '1 වන සතිය', cardio: 'විනාඩි 15', strength: 'සතියකට 2 වරක්', hiit: 'විකල්ප' },
         { week: '2 වන සතිය', cardio: 'විනාඩි 20', strength: 'සතියකට 2 වරක්', hiit: 'විකල්ප' },
-        { week: '3 වන සතිය', cardio: 'විනාඩි 25', strength: 'සතියකට 2 වරක්', hiit: 'සතියකට 1 වරක්' },
-        { week: '4 වන සතිය', cardio: 'විනාඩි 30', strength: 'සතියකට 2 වරක්', hiit: 'සතියකට 1 වරක්' },
+        {
+          week: '3 වන සතිය',
+          cardio: 'විනාඩි 25',
+          strength: 'සතියකට 2 වරක්',
+          hiit: 'සතියකට 1 වරක්',
+        },
+        {
+          week: '4 වන සතිය',
+          cardio: 'විනාඩි 30',
+          strength: 'සතියකට 2 වරක්',
+          hiit: 'සතියකට 1 වරක්',
+        },
       ],
       downloadProgram: 'වැඩසටහන බාගන්න',
       addToCalendar: 'දින දර්ශනයට එක් කරන්න',
       recommendedTypes: 'නිර්දේශිත ව්‍යායාම වර්ග',
       weeklyPlan: 'සතිපතා ව්‍යායාම සැලසුම',
       exercises: [
-        { name: 'භාවනාව', duration: 'විනාඩි 10-15', frequency: 'දිනපතා', benefit: 'කෝටිසෝල් අඩු කරයි, ඉන්සියුලින් සංවේදීතාව වැඩි කරයි' },
-        { name: 'යෝගා', duration: 'විනාඩි 30-45', frequency: 'සතියකට 3-4 වතාවක්', benefit: 'හෝමෝන නියාමනය, මානසික ආතතිය අඩු කිරීම' },
-        { name: 'ඇවිදීම', duration: 'විනාඩි 30', frequency: 'දිනපතා', benefit: 'ඉන්සියුලින් සංවේදීතාව වැඩි කරයි' },
-        { name: 'බර ඉසිලීමේ ව්‍යායාම', duration: 'විනාඩි 45-60', frequency: 'සතියකට 3 වතාවක්', benefit: 'පරිවෘත්තීය වේගය වැඩි දියුණු කරයි' },
+        {
+          name: 'භාවනාව',
+          duration: 'විනාඩි 10-15',
+          frequency: 'දිනපතා',
+          benefit: 'කෝටිසෝල් අඩු කරයි, ඉන්සියුලින් සංවේදීතාව වැඩි කරයි',
+        },
+        {
+          name: 'යෝගා',
+          duration: 'විනාඩි 30-45',
+          frequency: 'සතියකට 3-4 වතාවක්',
+          benefit: 'හෝමෝන නියාමනය, මානසික ආතතිය අඩු කිරීම',
+        },
+        {
+          name: 'ඇවිදීම',
+          duration: 'විනාඩි 30',
+          frequency: 'දිනපතා',
+          benefit: 'ඉන්සියුලින් සංවේදීතාව වැඩි කරයි',
+        },
+        {
+          name: 'බර ඉසිලීමේ ව්‍යායාම',
+          duration: 'විනාඩි 45-60',
+          frequency: 'සතියකට 3 වතාවක්',
+          benefit: 'පරිවෘත්තීය වේගය වැඩි දියුණු කරයි',
+        },
       ],
       weeklySchedule: [
         { day: 'සඳුදා', activity: 'යෝගා + භාවනාව' },
@@ -576,7 +632,8 @@ export const siOverrides: Partial<TranslationResource> = {
       subtitle: 'PCOS සමඟ ජීවත්වීම',
       mentalHealthTitle: 'PCOS සහ මානසික සෞඛ්‍යය',
       understandingConnection: 'සම්බන්ධතාවය අවබෝධ කර ගැනීම',
-      connectionText: 'PCOS සහිත කාන්තාවන්ට මානසික අවපීඩනය සහ කාංසාව අත්විඳීමට 3 ගුණයකින් වැඩි ඉඩක් ඇත. හෝමෝන අසමතුලිතතාවය, ශාරීරික රෝග ලක්ෂණ සහ සරුභාවය පිළිබඳ ගැටළු මානසික යහපැවැත්මට සැලකිය යුතු ලෙස බලපායි.',
+      connectionText:
+        'PCOS සහිත කාන්තාවන්ට මානසික අවපීඩනය සහ කාංසාව අත්විඳීමට 3 ගුණයකින් වැඩි ඉඩක් ඇත. හෝමෝන අසමතුලිතතාවය, ශාරීරික රෝග ලක්ෂණ සහ සරුභාවය පිළිබඳ ගැටළු මානසික යහපැවැත්මට සැලකිය යුතු ලෙස බලපායි.',
       mentalHealthChallenges: 'පොදු මානසික සෞඛ්‍ය අභියෝග:',
       challenges: [
         'මානසික අවපීඩනය (Depression)',
@@ -588,9 +645,19 @@ export const siOverrides: Partial<TranslationResource> = {
       ],
       copingStrategies: 'මුහුණ දීමේ උපාය මාර්ග',
       strategies: [
-        { title: 'භාවනාව', description: 'ආතතිය අඩු කිරීමට සහ චිත්තවේගීය යහපැවැත්ම වැඩිදියුණු කිරීමට සිහිය පුහුණු කරන්න' },
-        { title: 'සහායක කණ්ඩායම්', description: 'අත්දැකීම් බෙදා ගැනීමට PCOS සමඟ ජීවත් වන වෙනත් අය සමඟ සම්බන්ධ වන්න' },
-        { title: 'වෛද්‍ය සහාය', description: 'වෛද්‍යවරුන් හෝ මානසික සෞඛ්‍ය වෘත්තිකයන්ගෙන් සහාය ලබාගන්න' },
+        {
+          title: 'භාවනාව',
+          description:
+            'ආතතිය අඩු කිරීමට සහ චිත්තවේගීය යහපැවැත්ම වැඩිදියුණු කිරීමට සිහිය පුහුණු කරන්න',
+        },
+        {
+          title: 'සහායක කණ්ඩායම්',
+          description: 'අත්දැකීම් බෙදා ගැනීමට PCOS සමඟ ජීවත් වන වෙනත් අය සමඟ සම්බන්ධ වන්න',
+        },
+        {
+          title: 'වෛද්‍ය සහාය',
+          description: 'වෛද්‍යවරුන් හෝ මානසික සෞඛ්‍ය වෘත්තිකයන්ගෙන් සහාය ලබාගන්න',
+        },
         { title: 'ආතති කළමනාකරණය', description: 'කෝටිසෝල් මට්ටම අඩු කිරීමේ ක්‍රම' },
         { title: 'නින්දේ සනීපාරක්ෂාව', description: 'හෝමෝන නියාමනය සඳහා ගුණාත්මක නින්ද' },
       ],
@@ -600,10 +667,12 @@ export const siOverrides: Partial<TranslationResource> = {
       suicidePrevention: 'ජාතික සියදිවි නසාගැනීම් වැළැක්වීමේ ක්ෂණික ඇමතුම් සේවාව',
       suicidePreventionValue: '988 හෝ 1333',
       pcosChallenge: 'PCOS අභියෝග සහාය',
-      pcosChallengeText: 'සම වයසේ සහයෝගය, අධ්‍යාපනික සම්පත් සහ බෙදාගත් අත්දැකීම් සඳහා ශ්‍රී ලංකාවේ PCOS ප්‍රජාව සමඟ සම්බන්ධ වන්න.',
+      pcosChallengeText:
+        'සම වයසේ සහයෝගය, අධ්‍යාපනික සම්පත් සහ බෙදාගත් අත්දැකීම් සඳහා ශ්‍රී ලංකාවේ PCOS ප්‍රජාව සමඟ සම්බන්ධ වන්න.',
       pcosChallengeLink: 'Combat PCOS - Sri Lanka',
       fpaTitle: 'ශ්‍රී ලංකා පවුල් සංවිධාන සංගමය (FPA)',
-      fpaText: 'FPA විස්තීරණ ප්‍රජනක සෞඛ්‍ය සේවා, උපදේශන සහ PCOS සහ සරුභාවය සඳහා පුද්ගලාරෝපිත ප්‍රතිකාර ලබා දෙයි.',
+      fpaText:
+        'FPA විස්තීරණ ප්‍රජනක සෞඛ්‍ය සේවා, උපදේශන සහ PCOS සහ සරුභාවය සඳහා පුද්ගලාරෝපිත ප්‍රතිකාර ලබා දෙයි.',
       recommendedApps: 'නිර්දේශිත යෙදුම් සහ මෙවලම්',
       apps: [
         { name: 'Headspace', purpose: 'භාවනාව' },
@@ -614,15 +683,16 @@ export const siOverrides: Partial<TranslationResource> = {
       videosTitle: 'මානසික සෞඛ්‍ය වීඩියෝ',
       videos: [
         { title: 'PCOS සහ මානසික සෞඛ්‍යය' },
-        { title: 'PCOS සහ චිත්තවේගීය යහපැවැත්ම කළමනාකරණය කිරීම' }
-      ]
+        { title: 'PCOS සහ චිත්තවේගීය යහපැවැත්ම කළමනාකරණය කිරීම' },
+      ],
     },
     research: {
       title: 'නවතම PCOS පර්යේෂණ සහ ලිපි',
       subtitle: 'PCOS පර්යේෂණ පිළිබඳ නවතම සොයාගැනීම් සහ ලිපි සමඟ යාවත්කාලීනව සිටින්න',
       readMore: 'වැඩිදුර කියවන්න',
       blogsTitle: 'PCOS බ්ලොග් ලිපි',
-      blogsSubtitle: 'තම තත්ත්වය කළමනාකරණය කළ පුද්ගලයින්ගේ PCOS බ්ලොග්, පෝෂණ මාර්ගෝපදේශ සහ සැබෑ සාර්ථක කථා ගවේෂණය කරන්න. සම්පූර්ණ විස්තර කියවීමට ඕනෑම ලිපියක් ක්ලික් කරන්න.',
+      blogsSubtitle:
+        'තම තත්ත්වය කළමනාකරණය කළ පුද්ගලයින්ගේ PCOS බ්ලොග්, පෝෂණ මාර්ගෝපදේශ සහ සැබෑ සාර්ථක කථා ගවේෂණය කරන්න. සම්පූර්ණ විස්තර කියවීමට ඕනෑම ලිපියක් ක්ලික් කරන්න.',
       successStoriesTitle: 'සාර්ථක කථා',
       readFullArticle: 'සම්පූර්ණ ලිපිය කියවන්න',
       readFullStory: 'සම්පූර්ණ කතාව කියවන්න',
@@ -641,7 +711,8 @@ export const siOverrides: Partial<TranslationResource> = {
         },
         {
           title: 'PCOS-හිතකාමී නිර්මාංශ වට්ටෝරු 15ක්',
-          excerpt: 'හෝමෝන සමතුලිතතාවයට සහාය වීම සඳහා නිර්මාණය කර ඇති පෝෂ්‍යදායී නිර්මාංශ ආහාර අදහස්.',
+          excerpt:
+            'හෝමෝන සමතුලිතතාවයට සහාය වීම සඳහා නිර්මාණය කර ඇති පෝෂ්‍යදායී නිර්මාංශ ආහාර අදහස්.',
           source: 'Claire Pettitt',
         },
         {
@@ -661,11 +732,12 @@ export const siOverrides: Partial<TranslationResource> = {
           excerpt: 'ජීවන රටාව වෙනස් කිරීම් හරහා PCOS ජයගැනීමේ පෞද්ගලික ගමනක්.',
           source: 'The Smooco',
         },
-      ]
+      ],
     },
     cta: {
       title: 'ඔබගේ PCOS පාලනය කරගැනීමට සූදානම්ද?',
-      subtitle: 'දැනුම යනු බලයයි. ඔබගේ තත්වය පිළිබඳ පුද්ගලාරෝපිත අවබෝධයක් ලබාගැනීමට අපගේ AI-බලයෙන් යුත් මෙවලම භාවිතා කරන්න.',
+      subtitle:
+        'දැනුම යනු බලයයි. ඔබගේ තත්වය පිළිබඳ පුද්ගලාරෝපිත අවබෝධයක් ලබාගැනීමට අපගේ AI-බලයෙන් යුත් මෙවලම භාවිතා කරන්න.',
       startScan: 'AI ස්කෑන් ආරම්භ කරන්න',
       findSpecialist: 'විශේෂඥයෙකු සොයන්න',
     },
@@ -732,7 +804,8 @@ export const siOverrides: Partial<TranslationResource> = {
     },
     cta: {
       title: 'සුදුසු වෛද්‍යවරයා සොයා ගැනීමට නොහැකිද?',
-      subtitle: 'අපි නිරන්තරයෙන් නව විශේෂඥයින් අපගේ ජාලයට එක් කරන්නෙමු. ඔබ විශ්වාස කරන වෛද්‍යවරයකු යෝජනා කරන්න හෝ අපගේ ජාලයට සම්බන්ධ වීමට අයදුම් කරන්න.',
+      subtitle:
+        'අපි නිරන්තරයෙන් නව විශේෂඥයින් අපගේ ජාලයට එක් කරන්නෙමු. ඔබ විශ්වාස කරන වෛද්‍යවරයකු යෝජනා කරන්න හෝ අපගේ ජාලයට සම්බන්ධ වීමට අයදුම් කරන්න.',
     },
     forms: {
       specialistMatch: {
@@ -751,7 +824,8 @@ export const siOverrides: Partial<TranslationResource> = {
       },
       providerNetwork: {
         title: 'අපගේ සැපයුම්කරු ජාලයට එක්වන්න',
-        subtitle: 'ඔබ OvaCare වෙත වෛද්‍යවරයෙකු ලෙස එක්වීමට අපි කැමැත්තෙමු. ඔබ ගැන කෙටියෙන් අපට පවසන්න.',
+        subtitle:
+          'ඔබ OvaCare වෙත වෛද්‍යවරයෙකු ලෙස එක්වීමට අපි කැමැත්තෙමු. ඔබ ගැන කෙටියෙන් අපට පවසන්න.',
         name: 'ඔබේ නම',
         specialty: 'විශේෂඥතාව',
         description: 'ඔබ ගැන',
@@ -785,4 +859,4 @@ export const siOverrides: Partial<TranslationResource> = {
     errorSlotTaken: 'මෙම time slot දැනටමත් වෙන්කර ඇත. වෙනත් slot තෝරන්න.',
     errorGeneric: 'මොකක්හරි වැරදුණා. කරුණාකර නැවත උත්සාහ කරන්න.',
   },
-}
+};

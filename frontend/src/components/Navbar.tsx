@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu,
   X,
@@ -14,63 +14,61 @@ import {
   BookOpen,
   Stethoscope,
   ArrowRight,
-} from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import { GradientButton } from './GradientButton'
-import { LanguageSwitcher } from './LanguageSwitcher'
-import { useAuth } from '../utils/AuthContext'
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { GradientButton } from './GradientButton';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useAuth } from '../utils/AuthContext';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000'
+const API_BASE = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
 
 interface NavbarProps {
-  activePage: string
-  setActivePage: (page: string) => void
+  activePage: string;
+  setActivePage: (page: string) => void;
 }
 
 export function Navbar({ activePage, setActivePage }: NavbarProps) {
-  const { t } = useTranslation()
-  const { user, isLoggedIn, logout } = useAuth()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isProfileOpen, setIsProfileOpen] = useState(false)
-  const profileRef = useRef<HTMLDivElement>(null)
+  const { t } = useTranslation();
+  const { user, isLoggedIn, logout } = useAuth();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
-        setIsProfileOpen(false)
+        setIsProfileOpen(false);
       }
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   // Close mobile menu on escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsMobileMenuOpen(false)
-        setIsProfileOpen(false)
+        setIsMobileMenuOpen(false);
+        setIsProfileOpen(false);
       }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const navLinks = [
     { name: t('navbar.home'), id: 'home', icon: <Home className="h-4 w-4" /> },
     { name: t('navbar.aiScan'), id: 'scan', icon: <Sparkles className="h-4 w-4" /> },
     { name: t('navbar.education'), id: 'education', icon: <BookOpen className="h-4 w-4" /> },
     { name: t('navbar.doctors'), id: 'doctors', icon: <Stethoscope className="h-4 w-4" /> },
-  ]
+  ];
 
-  const avatarUrl = user?.profileImage
-    ? `${API_BASE}/${user.profileImage}`
-    : user?.avatar || null
+  const avatarUrl = user?.profileImage ? `${API_BASE}/${user.profileImage}` : user?.avatar || null;
 
   function handleSignOut() {
-    logout()
-    setIsProfileOpen(false)
-    setActivePage('home')
+    logout();
+    setIsProfileOpen(false);
+    setActivePage('home');
   }
 
   return (
@@ -96,7 +94,7 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
         {/* Desktop Nav Links */}
         <div className="hidden items-center gap-1 justify-self-center rounded-full border border-[#302B43]/80 bg-[#171524] p-1 lg:flex">
           {navLinks.map((link) => {
-            const isActive = activePage === link.id
+            const isActive = activePage === link.id;
             return (
               <button
                 key={link.id}
@@ -118,7 +116,7 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                   {link.name}
                 </span>
               </button>
-            )
+            );
           })}
         </div>
 
@@ -128,7 +126,11 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-2.5">
-              <GradientButton size="sm" className="h-10 whitespace-nowrap" onClick={() => setActivePage('scan')}>
+              <GradientButton
+                size="sm"
+                className="h-10 whitespace-nowrap"
+                onClick={() => setActivePage('scan')}
+              >
                 {t('navbar.startScan')}
               </GradientButton>
 
@@ -142,7 +144,11 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                 >
                   <div className="ovacare-gradient-bg flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[#12111E]">
                     {avatarUrl ? (
-                      <img src={avatarUrl} alt={user?.name} className="h-full w-full object-cover" />
+                      <img
+                        src={avatarUrl}
+                        alt={user?.name}
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <UserCircle2 className="h-5 w-5 text-[#12111E]" />
                     )}
@@ -165,15 +171,17 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-[#302B43] bg-[#1C192B] shadow-2xl"
                     >
                       <div className="border-b border-[#302B43] bg-[#171524] px-4 py-3">
-                        <p className="truncate text-sm font-semibold text-[#F4F0FA]">{user?.name}</p>
+                        <p className="truncate text-sm font-semibold text-[#F4F0FA]">
+                          {user?.name}
+                        </p>
                         <p className="truncate text-xs text-[#888197]">{user?.email}</p>
                       </div>
                       <div className="p-1.5">
                         <button
                           type="button"
                           onClick={() => {
-                            setActivePage('profile')
-                            setIsProfileOpen(false)
+                            setActivePage('profile');
+                            setIsProfileOpen(false);
                           }}
                           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-[#F4F0FA] transition hover:bg-[#242037] hover:text-[#908BFA]"
                         >
@@ -203,7 +211,11 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
               >
                 {t('navbar.login')}
               </button>
-              <GradientButton size="sm" className="h-10 whitespace-nowrap" onClick={() => setActivePage('signup')}>
+              <GradientButton
+                size="sm"
+                className="h-10 whitespace-nowrap"
+                onClick={() => setActivePage('signup')}
+              >
                 {t('navbar.signup')}
               </GradientButton>
             </div>
@@ -216,8 +228,8 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
             <button
               type="button"
               onClick={() => {
-                setActivePage('profile')
-                setIsMobileMenuOpen(false)
+                setActivePage('profile');
+                setIsMobileMenuOpen(false);
               }}
               aria-label={t('navbar.myProfileDashboard')}
               className="ovacare-gradient-bg flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[#12111E]"
@@ -265,14 +277,14 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
             >
               <div className="space-y-2 px-4 pb-6 pt-4">
                 {navLinks.map((link) => {
-                  const isActive = activePage === link.id
+                  const isActive = activePage === link.id;
                   return (
                     <button
                       key={link.id}
                       type="button"
                       onClick={() => {
-                        setActivePage(link.id)
-                        setIsMobileMenuOpen(false)
+                        setActivePage(link.id);
+                        setIsMobileMenuOpen(false);
                       }}
                       className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-medium transition-colors ${
                         isActive
@@ -288,7 +300,7 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       </div>
                       <ChevronRight className="h-4 w-4 text-[#888197]" />
                     </button>
-                  )
+                  );
                 })}
 
                 <div className="py-2">
@@ -301,8 +313,8 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       <GradientButton
                         className="w-full"
                         onClick={() => {
-                          setActivePage('scan')
-                          setIsMobileMenuOpen(false)
+                          setActivePage('scan');
+                          setIsMobileMenuOpen(false);
                         }}
                       >
                         {t('navbar.startScan', { defaultValue: 'Start Scan' })}
@@ -311,8 +323,8 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       <button
                         type="button"
                         onClick={() => {
-                          setActivePage('profile')
-                          setIsMobileMenuOpen(false)
+                          setActivePage('profile');
+                          setIsMobileMenuOpen(false);
                         }}
                         className="flex w-full items-center justify-between rounded-xl border border-[#302B43] bg-[#1C192B] px-4 py-3.5 text-sm font-semibold text-[#F4F0FA]"
                       >
@@ -325,8 +337,8 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       <button
                         type="button"
                         onClick={() => {
-                          handleSignOut()
-                          setIsMobileMenuOpen(false)
+                          handleSignOut();
+                          setIsMobileMenuOpen(false);
                         }}
                         className="flex w-full items-center justify-between rounded-xl border border-[#F17F91]/25 bg-[#F17F91]/10 px-4 py-3.5 text-sm font-semibold text-[#F17F91]"
                       >
@@ -343,8 +355,8 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                         variant="outline"
                         className="w-full"
                         onClick={() => {
-                          setActivePage('login')
-                          setIsMobileMenuOpen(false)
+                          setActivePage('login');
+                          setIsMobileMenuOpen(false);
                         }}
                       >
                         {t('navbar.login')}
@@ -352,8 +364,8 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
                       <GradientButton
                         className="w-full"
                         onClick={() => {
-                          setActivePage('signup')
-                          setIsMobileMenuOpen(false)
+                          setActivePage('signup');
+                          setIsMobileMenuOpen(false);
                         }}
                       >
                         {t('navbar.signup')}
@@ -367,5 +379,5 @@ export function Navbar({ activePage, setActivePage }: NavbarProps) {
         )}
       </AnimatePresence>
     </header>
-  )
+  );
 }

@@ -1,9 +1,9 @@
-import React from 'react'
-import { useTranslation } from 'react-i18next'
-import { Loader2 } from 'lucide-react'
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
 
 export function PageLoader() {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   return (
     <div
@@ -17,5 +17,5 @@ export function PageLoader() {
       </div>
       <span className="text-sm font-medium text-[#B8B1CC]">{t('common.loading')}</span>
     </div>
-  )
+  );
 }

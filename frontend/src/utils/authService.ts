@@ -56,10 +56,7 @@ export async function signup(data: {
   return res.data;
 }
 
-export async function login(data: {
-  email: string;
-  password: string;
-}): Promise<AuthResponse> {
+export async function login(data: { email: string; password: string }): Promise<AuthResponse> {
   const res = await api.post<AuthResponse>('/api/auth/login', data);
   saveSession(res.data.token, res.data.user);
   return res.data;
