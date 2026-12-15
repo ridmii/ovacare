@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { api } from '../utils/api';
@@ -93,6 +93,7 @@ function doctorKey(doctor: ApiDoctor): string {
 
 export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [location, setLocation] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('all');
@@ -275,7 +276,13 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
       setDoctorsLoadError(false);
       try {
         const { data } = await api.get('/api/doctors');
-        const list = Array.isArray(data?.doctors) ? data.doctors : [];
+        if (!Array.isArray(data?.doctors)) {
+          throw new Error('Invalid doctors response');
+        }
+        const list: ApiDoctor[] = data.doctors.map((doc: ApiDoctor) => ({
+          ...doc,
+          _id: doc._id != null ? String(doc._id) : doc.id != null ? String(doc.id) : undefined,
+        }));
         if (!cancelled) setDoctors(list);
       } catch {
         if (!cancelled) {
@@ -643,9 +650,17 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
     );
   };
 
+  const getBookableDoctorId = (doctor: ApiDoctor): string | null => {
+    if (doctor._id) return String(doctor._id);
+    if (doctors.length > 0 && doctor.id != null) return String(doctor.id);
+    return null;
+  };
+
   const specialtyLabel = (id: string) => specialties.find((s) => s.id === id)?.label ?? id;
 
   if (selectedDoctor) {
+    const selectedDoctorBookId = getBookableDoctorId(selectedDoctor);
+    const canBookSelectedDoctor = Boolean(bookingType && selectedDoctorBookId);
     return (
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <motion.div
@@ -735,11 +750,10 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                     <button
                       type="button"
                       onClick={() => setBookingType('video')}
-                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${
-                        bookingType === 'video'
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${bookingType === 'video'
                           ? 'border-[#908BFA] bg-[#908BFA]/15 text-[#F4F0FA]'
                           : 'border-[#302B43] bg-[#171524] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
-                      }`}
+                        }`}
                     >
                       <Video className="h-4 w-4 shrink-0" />
                       {t('doctors.booking.videoConsultation')}
@@ -747,34 +761,31 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
                     <button
                       type="button"
                       onClick={() => setBookingType('in_person')}
-                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${
-                        bookingType === 'in_person'
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors ${bookingType === 'in_person'
                           ? 'border-[#908BFA] bg-[#908BFA]/15 text-[#F4F0FA]'
                           : 'border-[#302B43] bg-[#171524] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
-                      }`}
+                        }`}
                     >
                       <MapPin className="h-4 w-4 shrink-0" />
                       {t('doctors.booking.inPersonAppointment')}
                     </button>
                   </div>
 
-                  {bookingType && selectedDoctor._id ? (
-                    <Link
-                      to={`/booking/${selectedDoctor._id}`}
-                      state={{ consultationType: bookingType }}
-                      className="block w-full"
-                    >
-                      <GradientButton size="lg" className="w-full">
-                        <Calendar className="w-5 h-5 mr-2" />
-                        {t('doctors.doctorCard.bookConsultation')}
-                      </GradientButton>
-                    </Link>
-                  ) : (
-                    <GradientButton size="lg" className="w-full" disabled>
-                      <Calendar className="w-5 h-5 mr-2" />
-                      {t('doctors.doctorCard.bookConsultation')}
-                    </GradientButton>
-                  )}
+                  <GradientButton
+                    size="lg"
+                    className="w-full"
+                    disabled={!canBookSelectedDoctor}
+                    onClick={() => {
+                      if (bookingType && selectedDoctorBookId) {
+                        navigate(`/booking/${selectedDoctorBookId}`, {
+                          state: { consultationType: bookingType },
+                        });
+                      }
+                    }}
+                  >
+                    <Calendar className="w-5 h-5 mr-2" />
+                    {t('doctors.doctorCard.bookConsultation')}
+                  </GradientButton>
                 </div>
 
                 <div className="mt-6 rounded-xl border border-[#58C995]/30 bg-[#58C995]/10 p-4">
@@ -882,11 +893,10 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
               key={specialty.id}
               type="button"
               onClick={() => setSelectedSpecialty(specialty.id)}
-              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                selectedSpecialty === specialty.id
+              className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${selectedSpecialty === specialty.id
                   ? 'ovacare-gradient-bg text-[#12111E] shadow-ovacare-glow'
                   : 'border border-[#302B43] bg-[#1C192B] text-[#B8B1CC] hover:border-[#908BFA]/50 hover:text-[#F4F0FA]'
-              }`}
+                }`}
             >
               <specialty.icon className="h-4 w-4" />
               {specialty.label}
@@ -906,11 +916,10 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
               <button
                 type="button"
                 onClick={() => setShowMoreFilters((prev) => !prev)}
-                className={`flex items-center gap-2 transition-colors ${
-                  showMoreFilters || activeFilterCount > 0
+                className={`flex items-center gap-2 transition-colors ${showMoreFilters || activeFilterCount > 0
                     ? 'text-ovacare-deep font-medium'
                     : 'text-ovacare-purple hover:text-ovacare-deep'
-                }`}
+                  }`}
               >
                 <Filter className="w-4 h-4" />
                 {t('doctors.list.moreFilters')}
@@ -1032,9 +1041,9 @@ export function DoctorsPage({ setActivePage }: DoctorsPageProps) {
 
                       {/* Quick Actions */}
                       <div className="flex gap-2">
-                        {doctor._id ? (
+                        {getBookableDoctorId(doctor) ? (
                           <Link
-                            to={`/booking/${doctor._id}`}
+                            to={`/booking/${getBookableDoctorId(doctor)}`}
                             onClick={(e) => e.stopPropagation()}
                             className="flex-1"
                           >

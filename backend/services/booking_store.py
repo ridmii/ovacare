@@ -23,11 +23,22 @@ def list_bookings(doctor_id: Optional[int] = None) -> List[Dict[str, Any]]:
     return bookings
 
 
+def get_booking_by_id(booking_id: str) -> Optional[Dict[str, Any]]:
+    doc = _collection().find_one({"id": str(booking_id)})
+    if not doc:
+        return None
+    doc.pop("_id", None)
+    return doc
+
+
 def create_booking(
     *,
     doctor_id: int,
     appointment_type: str,
     requested_slot: Optional[str] = None,
+    appointment_date: Optional[str] = None,
+    time_slot: Optional[str] = None,
+    reason_for_visit: Optional[str] = None,
     patient: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     if appointment_type not in {"video", "in_person"}:
@@ -52,6 +63,9 @@ def create_booking(
         "doctorId": int(doctor_id),
         "appointmentType": appointment_type,
         "requestedSlot": requested_slot or "Next available",
+        "appointmentDate": appointment_date or "",
+        "timeSlot": time_slot or "",
+        "reasonForVisit": reason_for_visit or "",
         "slotKey": slot_key,
         "status": "confirmed",
         "patient": patient or {},

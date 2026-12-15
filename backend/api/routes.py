@@ -11,7 +11,7 @@ from utils.image_processor import preprocess_image, validate_image, is_ultrasoun
 from utils.helpers import allowed_file, generate_recommendations
 # from services.mongodb_service import mongodb_service  # Temporarily disabled until deps are fixed
 from services.doctors_catalog import get_doctors_catalog, find_doctor_by_id
-from services.booking_store import create_booking, list_bookings, cancel_booking
+from services.booking_store import create_booking, list_bookings, get_booking_by_id, cancel_booking
 from config.email_config import get_email_config
 from services.email_service import (
     send_report_request_confirmation,
@@ -147,8 +147,15 @@ def get_doctors():
         if category:
             doctors = [d for d in doctors if category.lower() in [c.lower() for c in d.get('categories', [])]]
         
-        # Apply limit
-        doctors = doctors[:limit]
+        # Apply limit and normalize _id / hospital for frontend compatibility
+        doctors = [
+            {
+                **d,
+                '_id': str(d['id']),
+                'hospital': d.get('hospital') or d.get('location', ''),
+            }
+            for d in doctors[:limit]
+        ]
         
         return jsonify({
             'count': len(doctors),
@@ -283,6 +290,9 @@ def create_booking_endpoint():
             doctor_id=doctor_id,
             appointment_type=appointment_type,
             requested_slot=requested_slot,
+            appointment_date=appointment_date,
+            time_slot=time_slot,
+            reason_for_visit=(data.get('reasonForVisit') or '').strip(),
             patient=patient,
         )
 
@@ -315,7 +325,10 @@ def create_booking_endpoint():
         return jsonify({
             'success': True,
             'bookingId': booking.get('id'),
-            'emailConfirmation': email_confirmation,
+            'emailConfirmation': {
+                'sent': email_confirmation,
+                'delivered': email_confirmation,
+            },
             'booking': booking,
             'doctor': {
                 'id': doctor.get('id'),
@@ -330,6 +343,45 @@ def create_booking_endpoint():
         return jsonify({'error': str(ve)}), 400
     except Exception as e:
         current_app.logger.error(f"Create booking error: {e}", exc_info=True)
+        return jsonify({'error': 'Internal server error'}), 500
+
+
+@api_bp.route('/bookings/<booking_id>', methods=['GET'])
+def get_booking_endpoint(booking_id: str):
+    """Retrieve a single booking confirmation record."""
+    try:
+        booking = get_booking_by_id(booking_id)
+        if not booking:
+            return jsonify({'error': 'Booking not found'}), 404
+
+        doctor = find_doctor_by_id(int(booking['doctorId'])) if booking.get('doctorId') is not None else None
+        patient = booking.get('patient') or {}
+        populated_doctor = {
+            '_id': str(doctor['id']),
+            'name': doctor.get('name', ''),
+            'specialty': doctor.get('specialty', ''),
+            'hospital': doctor.get('hospital') or doctor.get('location', ''),
+            'location': doctor.get('location', ''),
+        } if doctor else None
+
+        formatted_booking = {
+            '_id': booking.get('id'),
+            'patientName': patient.get('name', ''),
+            'patientEmail': patient.get('email', ''),
+            'patientPhone': patient.get('phone', ''),
+            'appointmentDate': booking.get('appointmentDate') or booking.get('createdAt', ''),
+            'timeSlot': booking.get('timeSlot') or booking.get('requestedSlot', ''),
+            'reasonForVisit': booking.get('reasonForVisit', ''),
+            'status': booking.get('status', 'confirmed'),
+            'doctorId': populated_doctor,
+        }
+
+        return jsonify({
+            'bookingId': booking.get('id'),
+            'booking': formatted_booking,
+        }), 200
+    except Exception as e:
+        current_app.logger.error(f"Get booking error: {str(e)}")
         return jsonify({'error': 'Internal server error'}), 500
 
 
