@@ -116,11 +116,11 @@ def is_ultrasound_image(filepath: str) -> bool:
         #     return False
 
         # ── HARD FAIL: Colour check ──────────────────────────────────────────
-        # Ultrasounds are essentially grayscale. If the image is clearly
-        # coloured in any significant way, reject immediately.
+        # Ultrasounds are predominantly grayscale, though internet scans may
+        # include small coloured annotations or Doppler overlays.
         mean_sat = float(np.mean(hsv[:, :, 1]))
         sat_frac = float(np.sum(hsv[:, :, 1] > 60)) / total_pixels
-        if mean_sat > 45 or sat_frac > 0.20:
+        if mean_sat > 60 or sat_frac > 0.35:
             print(f"[UltrasoundCheck] HARD FAIL — colour: sat={mean_sat:.1f} frac={sat_frac:.2f}")
             return False
 
@@ -130,26 +130,23 @@ def is_ultrasound_image(filepath: str) -> bool:
             float(np.mean(np.abs(b.astype(np.int16) - r.astype(np.int16)))),
             float(np.mean(np.abs(g.astype(np.int16) - r.astype(np.int16)))),
         )
-        if max_ch_diff > 25:
+        if max_ch_diff > 35:
             print(f"[UltrasoundCheck] HARD FAIL — channel diff: {max_ch_diff:.1f}")
             return False
 
         # ── HARD FAIL: Scan-region size ──────────────────────────────────────
-        # A real ultrasound has a substantial visible scan area (typically
-        # 30-75 % of the image) consisting of mid-tone tissue pixels.
-        # Dark-object photos (black mouse, dark room, etc.) are mostly black
-        # with very few mid-tone pixels — they fail this check decisively.
+        # A real ultrasound has a substantial visible scan area consisting of
+        # mid-tone tissue pixels. Dark-object photos are mostly black with very
+        # few mid-tone pixels — they fail this check decisively.
         mid_tone_mask = (gray >= 25) & (gray <= 235)
         mid_tone_ratio = float(np.sum(mid_tone_mask)) / total_pixels
         if mid_tone_ratio < 0.18:
-            # Less than 18 % non-dark pixels → almost entirely black image
             print(f"[UltrasoundCheck] HARD FAIL — too dark: mid_tone_ratio={mid_tone_ratio:.3f}")
             return False
 
-        # ── Signal 1: Reasonable near-black background ───────────────────────
-        # Ultrasound frames do have a dark border, but not 90 %+ of the image.
+        # ── Signal 1: Reasonable dark border (0 allowed for cropped scans) ───
         dark_ratio = float(np.sum(gray < 20)) / total_pixels
-        if 0.05 <= dark_ratio <= 0.80:
+        if dark_ratio <= 0.80:
             score += 1
 
         # ── Signal 2: Near-grayscale channels ───────────────────────────────
@@ -214,34 +211,66 @@ def is_ultrasound_image(filepath: str) -> bool:
 
 
 
-def preprocess_image(filepath: str, target_size: Tuple[int, int] = (380, 380)) -> np.ndarray:
-    """Preprocess image for PCOS classification model (EfficientNetB4)."""
+def _crop_dark_borders_and_pad_square(rgb: np.ndarray) -> np.ndarray:
+    """Trim outer dark scanner borders and letterbox-pad to square to preserve follicle geometry."""
+    gray = np.mean(rgb, axis=2)
+    non_dark = gray > 15
+    h, w = gray.shape
+    if np.any(non_dark):
+        ys, xs = np.where(non_dark)
+        y1, y2 = int(ys.min()), int(ys.max()) + 1
+        x1, x2 = int(xs.min()), int(xs.max()) + 1
+        crop_area = (y2 - y1) * (x2 - x1)
+        # Only crop if the foreground region is meaningful (>= 25% of frame)
+        if crop_area >= 0.25 * (h * w):
+            rgb = rgb[y1:y2, x1:x2]
+
+    ch, cw = rgb.shape[:2]
+    side = max(ch, cw)
+    if ch != cw:
+        padded = np.zeros((side, side, 3), dtype=rgb.dtype)
+        y_off = (side - ch) // 2
+        x_off = (side - cw) // 2
+        padded[y_off : y_off + ch, x_off : x_off + cw] = rgb
+        return padded
+    return rgb
+
+
+def _apply_clahe_luminance(rgb: np.ndarray) -> np.ndarray:
+    """Normalize ultrasound contrast across different scanners using CLAHE on luminance."""
     try:
-        # Load image using PIL
+        import cv2
+
+        lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
+        l_ch, a_ch, b_ch = cv2.split(lab)
+        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+        l_eq = clahe.apply(l_ch)
+        merged = cv2.merge((l_eq, a_ch, b_ch))
+        return cv2.cvtColor(merged, cv2.COLOR_LAB2RGB)
+    except Exception:
+        return rgb
+
+
+def preprocess_image(filepath: str, target_size: Tuple[int, int] = (380, 380)) -> np.ndarray:
+    """Preprocess any ultrasound image for PCOS classification (EfficientNetB4)."""
+    try:
         image = Image.open(filepath)
-        
-        # Convert to RGB if needed
         if image.mode != 'RGB':
             image = image.convert('RGB')
-        
-        # Resize image to EfficientNetB4 input size
-        image = image.resize(target_size, Image.Resampling.LANCZOS)
-        
-        # Convert to numpy array
-        image = np.array(image, dtype=np.float32)
-        
-        # Normalize pixel values to [0, 1]
-        image = image / 255.0
-        
+
+        rgb = np.array(image, dtype=np.uint8)
+        rgb = _crop_dark_borders_and_pad_square(rgb)
+        rgb = _apply_clahe_luminance(rgb)
+
+        resized = Image.fromarray(rgb).resize(target_size, Image.Resampling.LANCZOS)
+        arr = np.array(resized, dtype=np.float32) / 255.0
+
         # Apply ImageNet normalization (CRITICAL for EfficientNet)
-        mean = np.array([0.485, 0.456, 0.406])
-        std = np.array([0.229, 0.224, 0.225])
-        image = (image - mean) / std
-        
-        # Add batch dimension
-        image = np.expand_dims(image, axis=0)
-        
-        return image
+        mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+        std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+        arr = (arr - mean) / std
+
+        return np.expand_dims(arr, axis=0)
     except Exception as e:
         raise ValueError(f"Error preprocessing image: {str(e)}")
 

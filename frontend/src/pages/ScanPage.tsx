@@ -165,7 +165,8 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+        const errBody = await response.json().catch(() => null);
+        throw new Error(errBody?.error || `HTTP ${response.status}`);
       }
 
       const data = await response.json();
@@ -207,8 +208,15 @@ export function ScanPage({ setActivePage }: ScanPageProps) {
         throw new Error(data.error || 'Analysis failed');
       }
     } catch (error) {
-      console.error('Analysis error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error(`Analysis error (${FLASK_API}/api/upload):`, error);
+      const rawMessage = error instanceof Error ? error.message : 'Unknown error';
+      const isLocalFallbackInProd =
+        window.location.hostname !== 'localhost' &&
+        window.location.hostname !== '127.0.0.1' &&
+        FLASK_API.includes('127.0.0.1');
+      const errorMessage = isLocalFallbackInProd
+        ? 'Backend URL not configured (REACT_APP_FLASK_API missing at build time)'
+        : rawMessage;
       setActionError(t('scanRedesign.errAnalysisFailed', { error: errorMessage }));
       setResults(null);
     } finally {

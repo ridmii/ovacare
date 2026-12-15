@@ -71,22 +71,36 @@ def load_classification_model():
             else:
                 # Will load tflite model if available
                 try:
-                    import tensorflow as tf
+                    Interpreter = None
+                    for mod_name, attr_name in (
+                        ("ai_edge_litert.interpreter", "Interpreter"),
+                        ("tflite_runtime.interpreter", "Interpreter"),
+                    ):
+                        try:
+                            mod = __import__(mod_name, fromlist=[attr_name])
+                            Interpreter = getattr(mod, attr_name)
+                            break
+                        except ImportError:
+                            continue
+                    if Interpreter is None:
+                        import tensorflow as tf
+                        Interpreter = tf.lite.Interpreter
+
                     print(f"Loading PCOS TFLite model from: {model_path}")
                     # Load the TFLite model and allocate tensors
                     num_threads = min(4, os.cpu_count() or 1)
                     try:
-                        _loaded_model = tf.lite.Interpreter(
+                        _loaded_model = Interpreter(
                             model_path=str(model_path),
                             num_threads=num_threads,
                         )
                     except TypeError:
-                        _loaded_model = tf.lite.Interpreter(model_path=str(model_path))
+                        _loaded_model = Interpreter(model_path=str(model_path))
                     _loaded_model.allocate_tensors()
                     print("PCOS TFLite model loaded successfully!")
                     return _loaded_model
                 except ImportError:
-                    print("TensorFlow not available - using mock model")
+                    print("TFLite runtime not available - using mock model")
                     _loaded_model = "mock_model"
                     return _loaded_model
             
