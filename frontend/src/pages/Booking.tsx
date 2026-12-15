@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import { api } from '../utils/api';
@@ -39,9 +39,13 @@ const initialForm: BookingForm = {
 
 export function BookingPage() {
   const { doctorId } = useParams<{ doctorId: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const consultationType = (
+    location.state as { consultationType?: 'video' | 'in_person' } | null
+  )?.consultationType;
 
   const [doctor, setDoctor] = useState<DoctorDetails | null>(null);
   const [loadingDoctor, setLoadingDoctor] = useState(true);
@@ -148,6 +152,7 @@ export function BookingPage() {
       const { data } = await api.post('/api/bookings', {
         doctorId,
         userId: user?._id || undefined,
+        appointmentType: consultationType || undefined,
         patientName: form.patientName.trim(),
         patientEmail: form.patientEmail.trim(),
         patientPhone: form.patientPhone.trim(),
