@@ -94,6 +94,12 @@ class GradCAMExplainer:
             original_bgr = cv2.imread(original_image_path)
             if original_bgr is not None:
                 return cv2.cvtColor(original_bgr, cv2.COLOR_BGR2RGB)
+            try:
+                from PIL import Image
+                with Image.open(original_image_path) as pil_img:
+                    return np.array(pil_img.convert("RGB"), dtype=np.uint8)
+            except Exception:
+                pass
 
         image = fallback_image
         if image.ndim == 4:
@@ -115,6 +121,43 @@ class GradCAMExplainer:
         encoded = base64.b64encode(buffer.tobytes()).decode("ascii")
         return f"data:image/png;base64,{encoded}"
 
+    @classmethod
+    def _build_result_from_heatmap(
+        cls,
+        heatmap: np.ndarray,
+        image_batch: np.ndarray,
+        original_image_path: Optional[str],
+        alpha: float,
+        layer_name: str,
+    ) -> GradCAMResult:
+        heatmap = np.nan_to_num(heatmap.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        max_value = float(np.max(heatmap))
+        if max_value > 1e-8:
+            heatmap = heatmap / max_value
+        heatmap = np.clip(heatmap, 0.0, 1.0)
+
+        original_image = cls._load_original_image(original_image_path, image_batch)
+        original_height, original_width = original_image.shape[:2]
+        heatmap_resized = cv2.resize(
+            heatmap,
+            (original_width, original_height),
+            interpolation=cv2.INTER_CUBIC,
+        )
+        heatmap_resized = np.clip(heatmap_resized, 0.0, 1.0)
+
+        heatmap_colored = cv2.applyColorMap(np.uint8(255 * heatmap_resized), cv2.COLORMAP_JET)
+        heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
+
+        overlay = cv2.addWeighted(original_image, 1.0 - alpha, heatmap_colored, alpha, 0)
+
+        return GradCAMResult(
+            heatmap=heatmap_resized,
+            overlay=overlay,
+            heatmap_data_url=cls._image_to_data_url(heatmap_colored),
+            overlay_data_url=cls._image_to_data_url(overlay),
+            layer_name=layer_name,
+        )
+
     def generate(
         self,
         image: np.ndarray,
@@ -125,30 +168,25 @@ class GradCAMExplainer:
         image_batch = self._ensure_batch(image)
         image_tensor = tf.cast(image_batch, tf.float32)
 
-        # Canonical Grad-CAM: we need d(loss)/d(conv_outputs).
-        # Step 1: run a forward pass to get the feature maps (conv_outputs).
-        # Step 2: wrap the loss computation in a tape that watches those feature maps.
-        # Using persistent=True so we can call gradient() after the context exits.
-        with tf.GradientTape(persistent=True) as tape:
-            conv_outputs, predictions = self.grad_model(image_tensor)
-            tape.watch(conv_outputs)  # must watch BEFORE loss is computed in this tape
+        # Canonical Grad-CAM: compute d(loss)/d(conv_outputs).
+        # Watch image_tensor BEFORE calling grad_model so gradients are always
+        # tracked through conv_outputs even if intermediate layers are frozen.
+        with tf.GradientTape() as tape:
+            tape.watch(image_tensor)
+            conv_outputs, predictions = self.grad_model(image_tensor, training=False)
 
             # Determine which class score to back-propagate
             if predictions.shape[-1] == 1:
                 if class_idx is None:
                     class_idx = int(predictions[0, 0] >= self.binary_threshold)
-                # Detach predictions from the main graph; only conv_outputs is watched
-                pred_value = tf.identity(predictions)
-                loss = pred_value[:, 0] if class_idx == 1 else 1.0 - pred_value[:, 0]
+                loss = predictions[:, 0] if class_idx == 1 else 1.0 - predictions[:, 0]
             else:
                 if class_idx is None:
                     class_idx = int(tf.argmax(predictions[0]).numpy())
-                pred_value = tf.identity(predictions)
-                loss = pred_value[:, class_idx]
+                loss = predictions[:, class_idx]
 
         # Compute gradients of loss w.r.t. the conv feature maps
         grads = tape.gradient(loss, conv_outputs)
-        del tape  # free persistent tape
 
         if grads is None:
             raise ValueError(
@@ -173,19 +211,91 @@ class GradCAMExplainer:
         heatmap = heatmap / tf.maximum(max_value, tf.keras.backend.epsilon())
         heatmap = heatmap.numpy()
 
-        original_image = self._load_original_image(original_image_path, image_batch)
-        original_height, original_width = original_image.shape[:2]
-        heatmap_resized = cv2.resize(heatmap, (original_width, original_height))
+        return self._build_result_from_heatmap(
+            heatmap=heatmap,
+            image_batch=image_batch,
+            original_image_path=original_image_path,
+            alpha=alpha,
+            layer_name=self.layer_name,
+        )
 
-        heatmap_colored = cv2.applyColorMap(np.uint8(255 * heatmap_resized), cv2.COLORMAP_JET)
-        heatmap_colored = cv2.cvtColor(heatmap_colored, cv2.COLOR_BGR2RGB)
 
-        overlay = cv2.addWeighted(original_image, 1.0 - alpha, heatmap_colored, alpha, 0)
+class TFLiteOcclusionExplainer:
+    """
+    Lightweight, zero-extra-RAM attention heatmap generator backed by an
+    already-loaded TFLite Interpreter via occlusion sensitivity.
 
-        return GradCAMResult(
-            heatmap=heatmap_resized,
-            overlay=overlay,
-            heatmap_data_url=self._image_to_data_url(heatmap_colored),
-            overlay_data_url=self._image_to_data_url(overlay),
+    Used automatically as a fallback when the full Keras (.h5) model is not
+    available (e.g. Render free-tier deployments where only the 21 MB TFLite
+    model is present).
+    """
+
+    def __init__(self, interpreter: tf.lite.Interpreter, grid_size: int = 4):
+        self.interpreter = interpreter
+        self.grid_size = max(2, grid_size)
+        self.layer_name = "tflite_occlusion"
+
+    def _predict_score(self, input_batch: np.ndarray, class_idx: int) -> float:
+        input_details = self.interpreter.get_input_details()
+        output_details = self.interpreter.get_output_details()
+        self.interpreter.set_tensor(input_details[0]["index"], input_batch.astype(np.float32))
+        self.interpreter.invoke()
+        pred = float(self.interpreter.get_tensor(output_details[0]["index"])[0][0])
+        return pred if class_idx == 1 else (1.0 - pred)
+
+    def generate(
+        self,
+        image: np.ndarray,
+        original_image_path: Optional[str] = None,
+        alpha: float = 0.50,
+        class_idx: int = 1,
+        base_pred: Optional[float] = None,
+    ) -> GradCAMResult:
+        image_batch = GradCAMExplainer._ensure_batch(image).astype(np.float32)
+        _, height, width, _ = image_batch.shape
+
+        if base_pred is not None:
+            base_score = float(base_pred) if class_idx == 1 else (1.0 - float(base_pred))
+        else:
+            base_score = self._predict_score(image_batch, class_idx)
+
+        # Neutral occlusion fill value (per-channel mean of the input scan)
+        fill_value = np.mean(image_batch[0], axis=(0, 1), keepdims=True)
+
+        g = self.grid_size
+        cell_h = height / g
+        cell_w = width / g
+        # Slightly larger patches (overlap) produce smoother spatial attribution
+        pad_h = int(cell_h * 0.25)
+        pad_w = int(cell_w * 0.25)
+
+        signed_map = np.zeros((g, g), dtype=np.float32)
+        abs_map = np.zeros((g, g), dtype=np.float32)
+
+        for row in range(g):
+            y1 = max(0, int(row * cell_h) - pad_h)
+            y2 = min(height, int((row + 1) * cell_h) + pad_h)
+            for col in range(g):
+                x1 = max(0, int(col * cell_w) - pad_w)
+                x2 = min(width, int((col + 1) * cell_w) + pad_w)
+
+                occluded = image_batch.copy()
+                occluded[0, y1:y2, x1:x2, :] = fill_value
+                occ_score = self._predict_score(occluded, class_idx)
+
+                drop = base_score - occ_score
+                signed_map[row, col] = max(0.0, drop)
+                abs_map[row, col] = abs(drop)
+
+        heatmap = signed_map if float(np.max(signed_map)) > 1e-6 else abs_map
+        # Smooth coarse grid slightly before bicubic resize
+        heatmap_smooth = cv2.resize(heatmap, (32, 32), interpolation=cv2.INTER_CUBIC)
+        heatmap_smooth = cv2.GaussianBlur(heatmap_smooth, (7, 7), 0)
+
+        return GradCAMExplainer._build_result_from_heatmap(
+            heatmap=heatmap_smooth,
+            image_batch=image_batch,
+            original_image_path=original_image_path,
+            alpha=alpha,
             layer_name=self.layer_name,
         )

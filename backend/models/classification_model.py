@@ -3,8 +3,9 @@ from typing import Dict, Any, Optional
 from pathlib import Path
 import os
 import random
+import threading
 
-from .gradcam_utils import GradCAMExplainer
+from .gradcam_utils import GradCAMExplainer, TFLiteOcclusionExplainer
 
 # TFLite model for fast inference
 MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'pcod_training', 'outputs', 'checkpoints', 'best_model_phase3.tflite')
@@ -15,6 +16,7 @@ H5_MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models
 _loaded_model = None
 _loaded_explainer = None
 _loaded_keras_model = None  # Full Keras model used only for Grad-CAM
+_tflite_lock = threading.Lock()
 CLASSIFICATION_THRESHOLD = 0.7
 
 def _download_model_from_hf(model_path: Path) -> bool:
@@ -72,7 +74,14 @@ def load_classification_model():
                     import tensorflow as tf
                     print(f"Loading PCOS TFLite model from: {model_path}")
                     # Load the TFLite model and allocate tensors
-                    _loaded_model = tf.lite.Interpreter(model_path=str(model_path))
+                    num_threads = min(4, os.cpu_count() or 1)
+                    try:
+                        _loaded_model = tf.lite.Interpreter(
+                            model_path=str(model_path),
+                            num_threads=num_threads,
+                        )
+                    except TypeError:
+                        _loaded_model = tf.lite.Interpreter(model_path=str(model_path))
                     _loaded_model.allocate_tensors()
                     print("PCOS TFLite model loaded successfully!")
                     return _loaded_model
@@ -139,18 +148,19 @@ def classify_ultrasound(image: np.ndarray, original_image_path: Optional[str] = 
         
         print(f"Input image shape: {image.shape}")
         
-        # Make prediction using TFLite
-        input_details = model.get_input_details()
-        output_details = model.get_output_details()
-        
-        # Ensure image is float32
-        input_data = image.astype(np.float32)
-        model.set_tensor(input_details[0]['index'], input_data)
-        
-        # Run inference
-        model.invoke()
-        
-        prediction = model.get_tensor(output_details[0]['index'])
+        # Make prediction using TFLite (guarded by lock for thread safety)
+        with _tflite_lock:
+            input_details = model.get_input_details()
+            output_details = model.get_output_details()
+
+            # Ensure image is float32
+            input_data = image.astype(np.float32)
+            model.set_tensor(input_details[0]['index'], input_data)
+
+            # Run inference
+            model.invoke()
+
+            prediction = model.get_tensor(output_details[0]['index'])
         pred_value = float(prediction[0][0])
         
         # Convert to classification result
@@ -179,6 +189,7 @@ def classify_ultrasound(image: np.ndarray, original_image_path: Optional[str] = 
             'model_used': 'EfficientNetB4_Phase3_Trained'
         }
 
+        visualization = None
         explainer = load_gradcam_explainer()
         if explainer is not None:
             try:
@@ -187,14 +198,37 @@ def classify_ultrasound(image: np.ndarray, original_image_path: Optional[str] = 
                     original_image_path=original_image_path,
                     class_idx=predicted_class,
                 )
-                result['visualization'] = {
+                visualization = {
                     'layerName': gradcam.layer_name,
                     'heatmapImageDataUrl': gradcam.heatmap_data_url,
                     'overlayImageDataUrl': gradcam.overlay_data_url,
                 }
             except Exception as gradcam_error:
-                print(f"Grad-CAM generation failed: {gradcam_error}")
-                result['visualization'] = None
+                print(f"[GradCAM] Keras Grad-CAM failed: {gradcam_error}")
+
+        # Fallback to TFLite occlusion sensitivity when .h5 is unavailable
+        # (e.g. Render free-tier deployment) or Keras Grad-CAM fails.
+        if visualization is None:
+            try:
+                print("[GradCAM] Using TFLite occlusion sensitivity fallback...")
+                with _tflite_lock:
+                    tflite_explainer = TFLiteOcclusionExplainer(model, grid_size=4)
+                    gradcam = tflite_explainer.generate(
+                        image,
+                        original_image_path=original_image_path,
+                        class_idx=predicted_class,
+                        base_pred=pred_value,
+                    )
+                visualization = {
+                    'layerName': gradcam.layer_name,
+                    'heatmapImageDataUrl': gradcam.heatmap_data_url,
+                    'overlayImageDataUrl': gradcam.overlay_data_url,
+                }
+            except Exception as fallback_error:
+                print(f"[GradCAM] TFLite occlusion fallback failed: {fallback_error}")
+                visualization = None
+
+        result['visualization'] = visualization
 
         return result
         
