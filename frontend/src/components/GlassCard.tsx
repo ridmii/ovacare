@@ -1,13 +1,13 @@
-import React from 'react'
-import { motion } from 'framer-motion'
+import React from 'react';
+import { motion } from 'framer-motion';
 
 interface GlassCardProps {
-  children: React.ReactNode
-  className?: string
-  hover?: boolean
-  glow?: boolean
-  elevated?: boolean
-  onClick?: () => void
+  children: React.ReactNode;
+  className?: string;
+  hover?: boolean;
+  glow?: boolean;
+  elevated?: boolean;
+  onClick?: () => void;
 }
 
 export function GlassCard({
@@ -32,7 +32,8 @@ export function GlassCard({
         hover
           ? {
               y: -3,
-              boxShadow: '0 20px 36px -12px rgba(0, 0, 0, 0.55), 0 0 24px -8px rgba(144, 139, 250, 0.22)',
+              boxShadow:
+                '0 20px 36px -12px rgba(0, 0, 0, 0.55), 0 0 24px -8px rgba(144, 139, 250, 0.22)',
             }
           : undefined
       }
@@ -50,5 +51,5 @@ export function GlassCard({
       )}
       <div className="relative z-10 h-full">{children}</div>
     </motion.div>
-  )
+  );
 }

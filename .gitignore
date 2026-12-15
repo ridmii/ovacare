@@ -1,22 +1,52 @@
+# Python
+venv/
 .venv/
 __pycache__/
-*.pyc
-.env
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.keras/
 
-# Node / frontend
+# Node / Frontend
 node_modules/
 dist/
 build/
+coverage/
+*.tsbuildinfo
 
-# Model artifacts / outputs (common in this repo)
+# Environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Model artifacts & training outputs
 **/outputs/
 **/saved_models/
+model_outputs/
 **/*.h5
 **/*.keras
 **/*.tflite
 
-# Local uploads
+# Local uploads & runtime data
 uploads/
+backend/uploads/
+backend/data/
 
-# Datasets (recommended not to commit)
+# Datasets & local evaluation scratch (do not commit)
 PCOS/
+frontend/public/assets/train/
+frontend/public/assets/test/
+frontend/public/assets/val/
+eval_audit/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

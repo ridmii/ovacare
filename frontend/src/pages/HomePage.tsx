@@ -1,6 +1,6 @@
-import React from 'react'
-import { motion } from 'framer-motion'
-import { useTranslation } from 'react-i18next'
+import React from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   UploadCloud,
   Brain,
@@ -19,26 +19,26 @@ import {
   Layers,
   Eye,
   GraduationCap,
-} from 'lucide-react'
-import { GlassCard } from '../components/GlassCard'
-import { GradientButton } from '../components/GradientButton'
-import { FloatingElements } from '../components/FloatingElements'
+} from 'lucide-react';
+import { GlassCard } from '../components/GlassCard';
+import { GradientButton } from '../components/GradientButton';
+import { FloatingElements } from '../components/FloatingElements';
 
 interface HomePageProps {
-  setActivePage: (page: string) => void
+  setActivePage: (page: string) => void;
 }
 
-const STEP_ICONS = [UploadCloud, Brain, FileText, Stethoscope]
+const STEP_ICONS = [UploadCloud, Brain, FileText, Stethoscope];
 const ARTICLE_IMAGES = [
   '/assets/blogs/insomnia.jpg',
   '/assets/blogs/vegetarian-recipes.jpg',
   '/assets/blogs/olympic-athlete.jpg',
-]
+];
 const TRUST_ICONS = [
   { Icon: Lock, color: 'bg-[#58C995]/15 text-[#58C995]' },
   { Icon: Layers, color: 'bg-[#908BFA]/15 text-[#908BFA]' },
   { Icon: ShieldCheck, color: 'bg-[#F3BE73]/15 text-[#F3BE73]' },
-]
+];
 
 const ILLUSTRATIVE_MARKERS = [
   { top: '32%', left: '34%', size: 22, label: 'F1' },
@@ -46,36 +46,36 @@ const ILLUSTRATIVE_MARKERS = [
   { top: '46%', left: '62%', size: 20, label: 'F3' },
   { top: '58%', left: '48%', size: 16, label: 'F4' },
   { top: '52%', left: '28%', size: 19, label: 'F5' },
-]
+];
 
 export function HomePage({ setActivePage }: HomePageProps) {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   const steps = t('homeRedesign.steps', { returnObjects: true }) as Array<{
-    number: string
-    title: string
-    description: string
-  }>
+    number: string;
+    title: string;
+    description: string;
+  }>;
 
   const eduArticles = t('homeRedesign.eduArticles', { returnObjects: true }) as Array<{
-    category: string
-    title: string
-    description: string
-    readTime: string
-  }>
+    category: string;
+    title: string;
+    description: string;
+    readTime: string;
+  }>;
 
   const specialistHighlights = t('homeRedesign.specialistHighlights', {
     returnObjects: true,
   }) as Array<{
-    role: string
-    focus: string
-    locations: string
-  }>
+    role: string;
+    focus: string;
+    locations: string;
+  }>;
 
   const trustCards = t('homeRedesign.trustCards', { returnObjects: true }) as Array<{
-    title: string
-    description: string
-  }>
+    title: string;
+    description: string;
+  }>;
 
   return (
     <div className="w-full overflow-hidden bg-[#12111E] text-[#F4F0FA]">
@@ -240,7 +240,9 @@ export function HomePage({ setActivePage }: HomePageProps) {
                 </div>
 
                 <p className="mt-4 rounded-xl border border-[#302B43]/80 bg-[#171524] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#888197]">
-                  <strong className="text-[#B8B1CC]">{t('homeRedesign.heroDisclaimerLabel')}</strong>{' '}
+                  <strong className="text-[#B8B1CC]">
+                    {t('homeRedesign.heroDisclaimerLabel')}
+                  </strong>{' '}
                   {t('homeRedesign.heroDisclaimerText')}
                 </p>
               </div>
@@ -259,9 +261,7 @@ export function HomePage({ setActivePage }: HomePageProps) {
             <h2 className="mt-2 font-heading text-3xl font-bold text-[#F4F0FA] sm:text-4xl">
               {t('homeRedesign.howItWorksTitle')}
             </h2>
-            <p className="mt-3 text-base text-[#B8B1CC]">
-              {t('homeRedesign.howItWorksSubtitle')}
-            </p>
+            <p className="mt-3 text-base text-[#B8B1CC]">{t('homeRedesign.howItWorksSubtitle')}</p>
           </div>
 
           <div className="relative">
@@ -279,7 +279,7 @@ export function HomePage({ setActivePage }: HomePageProps) {
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-4 md:gap-6">
               {steps.map((step, idx) => {
-                const Icon = STEP_ICONS[idx % STEP_ICONS.length]
+                const Icon = STEP_ICONS[idx % STEP_ICONS.length];
                 return (
                   <motion.div
                     key={step.number}
@@ -310,7 +310,7 @@ export function HomePage({ setActivePage }: HomePageProps) {
                       </p>
                     </GlassCard>
                   </motion.div>
-                )
+                );
               })}
             </div>
           </div>
@@ -455,9 +455,7 @@ export function HomePage({ setActivePage }: HomePageProps) {
             <h2 className="mt-2 font-heading text-3xl font-bold text-[#F4F0FA] sm:text-4xl">
               {t('homeRedesign.bentoTitle')}
             </h2>
-            <p className="mt-3 text-base text-[#B8B1CC]">
-              {t('homeRedesign.bentoSubtitle')}
-            </p>
+            <p className="mt-3 text-base text-[#B8B1CC]">{t('homeRedesign.bentoSubtitle')}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
@@ -576,11 +574,7 @@ export function HomePage({ setActivePage }: HomePageProps) {
                 {t('homeRedesign.eduPreviewTitle')}
               </h2>
             </div>
-            <GradientButton
-              variant="outline"
-              size="sm"
-              onClick={() => setActivePage('education')}
-            >
+            <GradientButton variant="outline" size="sm" onClick={() => setActivePage('education')}>
               {t('homeRedesign.exploreAllArticles')}
               <ArrowRight className="h-4 w-4 shrink-0" />
             </GradientButton>
@@ -655,21 +649,12 @@ export function HomePage({ setActivePage }: HomePageProps) {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7">
               {specialistHighlights.map((item, idx) => (
-                <GlassCard
-                  key={idx}
-                  className="p-5"
-                  hover
-                  onClick={() => setActivePage('doctors')}
-                >
+                <GlassCard key={idx} className="p-5" hover onClick={() => setActivePage('doctors')}>
                   <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-[#302B43] bg-[#242037] text-[#908BFA]">
                     <Stethoscope className="h-5 w-5" />
                   </div>
-                  <h3 className="font-heading text-base font-bold text-[#F4F0FA]">
-                    {item.role}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#B8B1CC]">
-                    {item.focus}
-                  </p>
+                  <h3 className="font-heading text-base font-bold text-[#F4F0FA]">{item.role}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#B8B1CC]">{item.focus}</p>
                   <div className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-[#888197]">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-[#F18BAF]" />
                     <span>{item.locations}</span>
@@ -691,27 +676,23 @@ export function HomePage({ setActivePage }: HomePageProps) {
             <h2 className="mt-2 font-heading text-3xl font-bold text-[#F4F0FA] sm:text-4xl">
               {t('homeRedesign.trustTitle')}
             </h2>
-            <p className="mt-3 text-base text-[#B8B1CC]">
-              {t('homeRedesign.trustSubtitle')}
-            </p>
+            <p className="mt-3 text-base text-[#B8B1CC]">{t('homeRedesign.trustSubtitle')}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {trustCards.map((card, idx) => {
-              const { Icon, color } = TRUST_ICONS[idx % TRUST_ICONS.length]
+              const { Icon, color } = TRUST_ICONS[idx % TRUST_ICONS.length];
               return (
                 <GlassCard key={idx} className="p-6">
-                  <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${color}`}>
+                  <div
+                    className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${color}`}
+                  >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="font-heading text-lg font-bold text-[#F4F0FA]">
-                    {card.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#B8B1CC]">
-                    {card.description}
-                  </p>
+                  <h3 className="font-heading text-lg font-bold text-[#F4F0FA]">{card.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#B8B1CC]">{card.description}</p>
                 </GlassCard>
-              )
+              );
             })}
           </div>
         </div>
@@ -732,9 +713,7 @@ export function HomePage({ setActivePage }: HomePageProps) {
               <h2 className="font-heading text-3xl font-extrabold text-[#F4F0FA] sm:text-4xl">
                 {t('homeRedesign.finalCtaTitle')}
               </h2>
-              <p className="mt-4 text-base text-[#B8B1CC]">
-                {t('homeRedesign.finalCtaSubtitle')}
-              </p>
+              <p className="mt-4 text-base text-[#B8B1CC]">{t('homeRedesign.finalCtaSubtitle')}</p>
               <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
                 <GradientButton size="lg" onClick={() => setActivePage('scan')}>
                   {t('homeRedesign.startFreeAnalysis')}
@@ -754,5 +733,5 @@ export function HomePage({ setActivePage }: HomePageProps) {
         </div>
       </section>
     </div>
-  )
+  );
 }

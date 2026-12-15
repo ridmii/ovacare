@@ -1,32 +1,32 @@
-import React, { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Globe, Check, ChevronDown } from 'lucide-react'
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Globe, Check, ChevronDown } from 'lucide-react';
 
 interface Language {
-  code: string
-  name: string
-  nativeLabel: string
-  short: string
+  code: string;
+  name: string;
+  nativeLabel: string;
+  short: string;
 }
 
 const languages: Language[] = [
   { code: 'en', name: 'English', nativeLabel: 'English', short: 'EN' },
   { code: 'si', name: 'Sinhala', nativeLabel: 'සිංහල', short: 'සිං' },
   { code: 'ta', name: 'Tamil', nativeLabel: 'தமிழ்', short: 'தமி' },
-]
+];
 
 export function LanguageSwitcher() {
-  const { i18n, t } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
+  const { i18n, t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
 
-  const langCode = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0]
-  const currentLanguage = languages.find((lang) => lang.code === langCode) || languages[0]
+  const langCode = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0];
+  const currentLanguage = languages.find((lang) => lang.code === langCode) || languages[0];
 
   const handleLanguageChange = (languageCode: string) => {
-    i18n.changeLanguage(languageCode)
-    setIsOpen(false)
-  }
+    i18n.changeLanguage(languageCode);
+    setIsOpen(false);
+  };
 
   return (
     <div className="relative">
@@ -62,7 +62,7 @@ export function LanguageSwitcher() {
             >
               <div className="p-1.5">
                 {languages.map((language) => {
-                  const isActive = currentLanguage.code === language.code
+                  const isActive = currentLanguage.code === language.code;
                   return (
                     <button
                       key={language.code}
@@ -87,7 +87,7 @@ export function LanguageSwitcher() {
                       </div>
                       {isActive && <Check className="h-4 w-4 text-[#908BFA]" />}
                     </button>
-                  )
+                  );
                 })}
               </div>
 
@@ -99,5 +99,5 @@ export function LanguageSwitcher() {
         )}
       </AnimatePresence>
     </div>
-  )
+  );
 }

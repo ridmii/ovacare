@@ -98,8 +98,19 @@ export function BookingPage() {
   const minDate = new Date().toISOString().split('T')[0];
 
   const STANDARD_SLOTS = [
-    '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
-    '02:00 PM', '02:30 PM', '03:00 PM', '03:30 PM', '04:00 PM', '04:30 PM', '05:00 PM'
+    '09:00 AM',
+    '09:30 AM',
+    '10:00 AM',
+    '10:30 AM',
+    '11:00 AM',
+    '11:30 AM',
+    '02:00 PM',
+    '02:30 PM',
+    '03:00 PM',
+    '03:30 PM',
+    '04:00 PM',
+    '04:30 PM',
+    '05:00 PM',
   ];
 
   const slotsForSelectedDate = useMemo(() => {
@@ -122,7 +133,12 @@ export function BookingPage() {
       return;
     }
 
-    if (!form.patientName.trim() || !form.patientEmail.trim() || !form.patientPhone.trim() || !form.reasonForVisit.trim()) {
+    if (
+      !form.patientName.trim() ||
+      !form.patientEmail.trim() ||
+      !form.patientPhone.trim() ||
+      !form.reasonForVisit.trim()
+    ) {
       setSubmitError(t('booking.errorGeneric'));
       return;
     }
@@ -149,7 +165,10 @@ export function BookingPage() {
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const message = err.response?.data?.error;
-        if (err.response?.status === 409 || (typeof message === 'string' && message.toLowerCase().includes('booked'))) {
+        if (
+          err.response?.status === 409 ||
+          (typeof message === 'string' && message.toLowerCase().includes('booked'))
+        ) {
           setSubmitError(t('booking.errorSlotTaken'));
         } else {
           setSubmitError(typeof message === 'string' ? message : t('booking.errorGeneric'));
@@ -206,8 +225,12 @@ export function BookingPage() {
             <div className="booking-doctor-name">{doctor.name}</div>
             <div className="booking-doctor-specialty">{doctor.specialty}</div>
             <div className="booking-doctor-meta">
-              <span><Stethoscope className="w-4 h-4" /> {doctor.hospital}</span>
-              <span><MapPin className="w-4 h-4" /> {doctor.location}</span>
+              <span>
+                <Stethoscope className="w-4 h-4" /> {doctor.hospital}
+              </span>
+              <span>
+                <MapPin className="w-4 h-4" /> {doctor.location}
+              </span>
             </div>
           </GlassCard>
 

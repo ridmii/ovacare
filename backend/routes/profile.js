@@ -155,11 +155,7 @@ router.patch('/ultrasound-consent', requireAuth, async (req, res) => {
     if (typeof saveUltrasoundImages !== 'boolean') {
       return res.status(400).json({ error: 'saveUltrasoundImages must be a boolean.' });
     }
-    const user = await User.findByIdAndUpdate(
-      req.userId,
-      { saveUltrasoundImages },
-      { new: true }
-    );
+    const user = await User.findByIdAndUpdate(req.userId, { saveUltrasoundImages }, { new: true });
     if (!user) return res.status(404).json({ error: 'User not found' });
     res.json({ user });
   } catch (err) {
@@ -171,7 +167,7 @@ router.patch('/ultrasound-consent', requireAuth, async (req, res) => {
 router.get('/appointments', requireAuth, async (req, res) => {
   try {
     const user = await User.findById(req.userId);
-    
+
     let query;
     if (user && user.email) {
       const escapedEmail = user.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

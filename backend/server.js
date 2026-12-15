@@ -11,11 +11,11 @@ const profileRouter = require('./routes/profile');
 const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI =
-  process.env.BOOKING_MONGODB_URI ||
-  process.env.MONGODB_URI ||
-  'mongodb://127.0.0.1:27017/ovacare';
+  process.env.BOOKING_MONGODB_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ovacare';
 
-const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000').split(',');
+const corsOrigins = (
+  process.env.CORS_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000'
+).split(',');
 
 app.use(
   cors({
@@ -104,7 +104,7 @@ async function start() {
 
   try {
     await runLocalDataMigration();
-    
+
     // Fallback: if database is empty, seed it
     const Doctor = require('./models/Doctor');
     const doctorCount = await Doctor.countDocuments();
@@ -114,10 +114,11 @@ async function start() {
         const slots = [];
         for (let i = 0; i < 14; i++) {
           const date = new Date(Date.now() + i * 86400000);
-          if (date.getDay() !== 0) { // Skip Sundays
+          if (date.getDay() !== 0) {
+            // Skip Sundays
             slots.push({
               date: date.toISOString().split('T')[0],
-              slots: baseSlots
+              slots: baseSlots,
             });
           }
         }
@@ -137,12 +138,18 @@ async function start() {
           verified: true,
           acceptsInsurance: ['SLIMHC', 'Lanka IOC Health', 'Ceylinco Healthcare'],
           consultationFee: 4500,
-          about: 'Highly experienced Consultant Obstetrician & Gynaecologist. Expert in PCOS management, hormonal disorders, and gynaecological health in Sri Lankan women.',
-          credentials: ['MBBS - University of Colombo', 'MD - Obstetrics & Gynaecology', 'MRCOG - UK', 'Fellowship - Reproductive Medicine'],
+          about:
+            'Highly experienced Consultant Obstetrician & Gynaecologist. Expert in PCOS management, hormonal disorders, and gynaecological health in Sri Lankan women.',
+          credentials: [
+            'MBBS - University of Colombo',
+            'MD - Obstetrics & Gynaecology',
+            'MRCOG - UK',
+            'Fellowship - Reproductive Medicine',
+          ],
           languages: ['Sinhala', 'Tamil', 'English'],
           officeHours: 'Mon-Fri: 8AM-6PM, Sat: 9AM-1PM',
           categories: ['gynecology'],
-          availableSlots: generateSlots(['09:00 AM', '10:00 AM', '02:30 PM', '03:00 PM'])
+          availableSlots: generateSlots(['09:00 AM', '10:00 AM', '02:30 PM', '03:00 PM']),
         },
         {
           name: 'Dr. Nalinda Rodrigo',
@@ -157,12 +164,17 @@ async function start() {
           verified: true,
           acceptsInsurance: ['Janashakthi Insurance', 'Ceylinco General', 'AIA Insurance'],
           consultationFee: 4000,
-          about: 'Consultant Obstetrician & Gynaecologist specializing in PCOS, reproductive health, and women\'s wellness. Known for patient-centered approach.',
-          credentials: ['MBBS - University of Colombo', 'MD - Obstetrics & Gynaecology', 'MRCOG - UK'],
+          about:
+            "Consultant Obstetrician & Gynaecologist specializing in PCOS, reproductive health, and women's wellness. Known for patient-centered approach.",
+          credentials: [
+            'MBBS - University of Colombo',
+            'MD - Obstetrics & Gynaecology',
+            'MRCOG - UK',
+          ],
           languages: ['Sinhala', 'Tamil', 'English'],
           officeHours: 'Tue-Sat: 9AM-5PM',
           categories: ['gynecology'],
-          availableSlots: generateSlots(['09:00 AM', '03:00 PM', '04:30 PM'])
+          availableSlots: generateSlots(['09:00 AM', '03:00 PM', '04:30 PM']),
         },
         {
           name: 'Dr. D Maruthini',
@@ -177,12 +189,18 @@ async function start() {
           verified: true,
           acceptsInsurance: ['SLIMHC', 'Lanka IOC Health', 'Ceylinco Healthcare'],
           consultationFee: 5500,
-          about: 'Consultant Gynaecologist, Fertility Specialist, and IVF Expert. Specializes in PCOS management, subfertility, and assisted reproductive techniques.',
-          credentials: ['MBBS - University of Colombo', 'MD - Obstetrics & Gynaecology', 'Fellowship - Reproductive Medicine & IVF', 'MRCOG - UK'],
+          about:
+            'Consultant Gynaecologist, Fertility Specialist, and IVF Expert. Specializes in PCOS management, subfertility, and assisted reproductive techniques.',
+          credentials: [
+            'MBBS - University of Colombo',
+            'MD - Obstetrics & Gynaecology',
+            'Fellowship - Reproductive Medicine & IVF',
+            'MRCOG - UK',
+          ],
           languages: ['Sinhala', 'Tamil', 'English'],
           officeHours: 'Mon-Fri: 8AM-6PM, Sat: 9AM-12PM',
           categories: ['gynecology', 'fertility'],
-          availableSlots: generateSlots(['04:00 PM', '05:00 PM'])
+          availableSlots: generateSlots(['04:00 PM', '05:00 PM']),
         },
         {
           name: 'Prof. M Champika Gihan',
@@ -197,12 +215,18 @@ async function start() {
           verified: true,
           acceptsInsurance: ['SLIMHC', 'Lanka IOC Health', 'Ceylinco Healthcare'],
           consultationFee: 4500,
-          about: 'Professor and Senior Consultant Obstetrician & Gynaecologist. Specialist in gynaecological ultrasound and PCOS diagnosis.',
-          credentials: ['MBBS - University of Peradeniya', 'MD - Obstetrics & Gynaecology', 'Diploma - Advanced Ultrasound', 'Fellowship - Reproductive Medicine'],
+          about:
+            'Professor and Senior Consultant Obstetrician & Gynaecologist. Specialist in gynaecological ultrasound and PCOS diagnosis.',
+          credentials: [
+            'MBBS - University of Peradeniya',
+            'MD - Obstetrics & Gynaecology',
+            'Diploma - Advanced Ultrasound',
+            'Fellowship - Reproductive Medicine',
+          ],
           languages: ['Sinhala', 'English'],
           officeHours: 'Mon-Fri: 8AM-5PM, Sat: 9AM-12PM',
           categories: ['gynecology'],
-          availableSlots: generateSlots(['03:30 PM', '04:00 PM'])
+          availableSlots: generateSlots(['03:30 PM', '04:00 PM']),
         },
         {
           name: 'Prof. A.K. Probhodana Ranaweera',
@@ -217,13 +241,19 @@ async function start() {
           verified: true,
           acceptsInsurance: ['SLIMHC', 'Lanka IOC Health', 'Ceylinco Healthcare'],
           consultationFee: 6000,
-          about: 'Professor and Senior Consultant Obstetrician & Gynaecologist. Leading expert in PCOS, reproductive medicine, and women\'s endocrine health.',
-          credentials: ['MBBS - University of Colombo', 'MD - Obstetrics & Gynaecology', 'MRCOG - UK', 'Fellowship - Reproductive Endocrinology'],
+          about:
+            "Professor and Senior Consultant Obstetrician & Gynaecologist. Leading expert in PCOS, reproductive medicine, and women's endocrine health.",
+          credentials: [
+            'MBBS - University of Colombo',
+            'MD - Obstetrics & Gynaecology',
+            'MRCOG - UK',
+            'Fellowship - Reproductive Endocrinology',
+          ],
           languages: ['Sinhala', 'Tamil', 'English'],
           officeHours: 'Mon-Fri: 8AM-6PM',
           categories: ['gynecology'],
-          availableSlots: generateSlots(['05:00 PM', '05:30 PM'])
-        }
+          availableSlots: generateSlots(['05:00 PM', '05:30 PM']),
+        },
       ];
       await Doctor.insertMany(fallbackDoctors);
     }

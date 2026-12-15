@@ -1,34 +1,28 @@
-import React, { useState, useCallback, useEffect } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
-import { Ovary } from './Ovary'
-import {
-  HEALTHY_OVARY,
-  PCOS_OVARY,
-  PART_DATA,
-  PILL_BUTTONS,
-  type PartKey,
-} from './ovaryData'
+import React, { useState, useCallback, useEffect } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+import { Ovary } from './Ovary';
+import { HEALTHY_OVARY, PCOS_OVARY, PART_DATA, PILL_BUTTONS, type PartKey } from './ovaryData';
 
 // ─── Touch-action fix ─────────────────────────────────────────────────────────
 // Sets touchAction="pan-y" so vertical swipes still scroll the page while
 // horizontal drags rotate the model. Must run after OrbitControls attaches.
 function TouchFix(): null {
-  const { gl } = useThree()
+  const { gl } = useThree();
   useEffect(() => {
     const id = setTimeout(() => {
-      gl.domElement.style.touchAction = 'pan-y'
-    }, 0)
-    return () => clearTimeout(id)
-  }, [gl])
-  return null
+      gl.domElement.style.touchAction = 'pan-y';
+    }, 0);
+    return () => clearTimeout(id);
+  }, [gl]);
+  return null;
 }
 
 // ─── Scene ────────────────────────────────────────────────────────────────────
 interface SceneProps {
-  activePart: PartKey | null
-  onPartHover: (part: PartKey) => void
-  onClearHover: () => void
+  activePart: PartKey | null;
+  onPartHover: (part: PartKey) => void;
+  onClearHover: () => void;
 }
 
 function Scene({ activePart, onPartHover, onClearHover }: SceneProps): JSX.Element {
@@ -71,23 +65,23 @@ function Scene({ activePart, onPartHover, onClearHover }: SceneProps): JSX.Eleme
         maxAzimuthAngle={Math.PI / 3}
       />
     </>
-  )
+  );
 }
 
 // ─── Main exported component ──────────────────────────────────────────────────
 
 export function OvaryComparison(): JSX.Element {
-  const [activePart, setActivePart] = useState<PartKey | null>(null)
+  const [activePart, setActivePart] = useState<PartKey | null>(null);
 
   const handlePartHover = useCallback((part: PartKey) => {
-    setActivePart(part)
-  }, [])
+    setActivePart(part);
+  }, []);
 
   const handleClearHover = useCallback(() => {
-    setActivePart(null)
-  }, [])
+    setActivePart(null);
+  }, []);
 
-  const info = activePart ? PART_DATA[activePart] : null
+  const info = activePart ? PART_DATA[activePart] : null;
 
   return (
     <section aria-label="Interactive 3D ovary comparison" style={{ marginTop: '8px' }}>
@@ -118,7 +112,7 @@ export function OvaryComparison(): JSX.Element {
         onPointerLeave={(e) => {
           // Clear on mouse leave but NOT on touch (pointerType === 'touch')
           if (e.pointerType !== 'touch') {
-            handleClearHover()
+            handleClearHover();
           }
         }}
       >
@@ -185,7 +179,7 @@ export function OvaryComparison(): JSX.Element {
         }}
       >
         {PILL_BUTTONS.map(({ key, label }) => {
-          const isActive = activePart === key
+          const isActive = activePart === key;
           return (
             <button
               key={key}
@@ -208,12 +202,12 @@ export function OvaryComparison(): JSX.Element {
                 outline: 'none',
               }}
               onKeyUp={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') handlePartHover(key)
+                if (e.key === 'Enter' || e.key === ' ') handlePartHover(key);
               }}
             >
               {label}
             </button>
-          )
+          );
         })}
       </div>
 
@@ -318,5 +312,5 @@ export function OvaryComparison(): JSX.Element {
         own, and ultrasound is not used to diagnose PCOS in teenagers.
       </p>
     </section>
-  )
+  );
 }

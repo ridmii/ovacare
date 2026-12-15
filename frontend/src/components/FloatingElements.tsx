@@ -1,8 +1,8 @@
-import React from 'react'
-import { motion } from 'framer-motion'
+import React from 'react';
+import { motion } from 'framer-motion';
 
 interface FloatingElementsProps {
-  variant?: 'purple' | 'pink' | 'mixed'
+  variant?: 'purple' | 'pink' | 'mixed';
 }
 
 export function FloatingElements({ variant = 'mixed' }: FloatingElementsProps) {
@@ -10,9 +10,9 @@ export function FloatingElements({ variant = 'mixed' }: FloatingElementsProps) {
     purple: ['rgba(144, 139, 250, 0.14)', 'rgba(177, 140, 245, 0.10)', 'rgba(144, 139, 250, 0.08)'],
     pink: ['rgba(241, 139, 175, 0.13)', 'rgba(177, 140, 245, 0.10)', 'rgba(241, 139, 175, 0.08)'],
     mixed: ['rgba(144, 139, 250, 0.14)', 'rgba(241, 139, 175, 0.11)', 'rgba(177, 140, 245, 0.09)'],
-  }
+  };
 
-  const colors = palettes[variant]
+  const colors = palettes[variant];
 
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -35,5 +35,5 @@ export function FloatingElements({ variant = 'mixed' }: FloatingElementsProps) {
         transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
       />
     </div>
-  )
+  );
 }

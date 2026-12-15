@@ -1,65 +1,74 @@
-import React, { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { useTranslation } from 'react-i18next'
-import { Eye, EyeOff, KeyRound, Lock, CheckCircle, AlertCircle, Loader2, ArrowLeft } from 'lucide-react'
-import { GlassCard } from '../components/GlassCard'
-import { GradientButton } from '../components/GradientButton'
-import { FloatingElements } from '../components/FloatingElements'
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import {
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
+  ArrowLeft,
+} from 'lucide-react';
+import { GlassCard } from '../components/GlassCard';
+import { GradientButton } from '../components/GradientButton';
+import { FloatingElements } from '../components/FloatingElements';
 
 interface ResetPasswordPageProps {
-  setActivePage: (page: string) => void
+  setActivePage: (page: string) => void;
 }
 
 export function ResetPasswordPage({ setActivePage }: ResetPasswordPageProps) {
-  const { t } = useTranslation()
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { t } = useTranslation();
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const params = new URLSearchParams(window.location.search)
-  const token = params.get('token') || ''
-  const email = params.get('email') || ''
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token') || '';
+  const email = params.get('email') || '';
 
-  const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000'
+  const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:5000';
 
   useEffect(() => {
     if (!token || !email) {
-      setError(t('authRedesign.errInvalidResetLink'))
+      setError(t('authRedesign.errInvalidResetLink'));
     }
-  }, [token, email, t])
+  }, [token, email, t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
+    e.preventDefault();
+    setError(null);
 
     if (!newPassword || newPassword.length < 6) {
-      setError(t('authRedesign.errPasswordLength'))
-      return
+      setError(t('authRedesign.errPasswordLength'));
+      return;
     }
     if (newPassword !== confirmPassword) {
-      setError(t('authRedesign.errPasswordMismatch'))
-      return
+      setError(t('authRedesign.errPasswordMismatch'));
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, token, newPassword }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Reset failed')
-      setSuccess(true)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Reset failed');
+      setSuccess(true);
     } catch (err: any) {
-      setError(err?.message || 'Something went wrong. Please try again.')
+      setError(err?.message || 'Something went wrong. Please try again.');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#12111E] px-4 py-12 sm:px-6 lg:px-8">
@@ -103,7 +112,9 @@ export function ResetPasswordPage({ setActivePage }: ResetPasswordPageProps) {
               </div>
             ) : (
               <>
-                <h2 className="mb-1 text-2xl font-bold text-ovacare-navy">{t('authRedesign.resetTitle')}</h2>
+                <h2 className="mb-1 text-2xl font-bold text-ovacare-navy">
+                  {t('authRedesign.resetTitle')}
+                </h2>
                 <p className="mb-5 text-sm text-ovacare-gray">
                   {t('authRedesign.resetSubtitle', { email: email || 'your account' })}
                 </p>
@@ -121,7 +132,9 @@ export function ResetPasswordPage({ setActivePage }: ResetPasswordPageProps) {
 
                 <form className="space-y-4" onSubmit={handleSubmit}>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">{t('authRedesign.newPasswordLabel')}</label>
+                    <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">
+                      {t('authRedesign.newPasswordLabel')}
+                    </label>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888197]" />
                       <input
@@ -137,13 +150,19 @@ export function ResetPasswordPage({ setActivePage }: ResetPasswordPageProps) {
                         className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888197] transition hover:text-[#F4F0FA]"
                         onClick={() => setShowPassword((s) => !s)}
                       >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">{t('authRedesign.confirmPasswordLabel')}</label>
+                    <label className="mb-1.5 block text-sm font-medium text-[#F4F0FA]">
+                      {t('authRedesign.confirmPasswordLabel')}
+                    </label>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888197]" />
                       <input
@@ -161,7 +180,11 @@ export function ResetPasswordPage({ setActivePage }: ResetPasswordPageProps) {
                     type="submit"
                     disabled={loading || !token || !email}
                   >
-                    {loading ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : t('authRedesign.updatePassword')}
+                    {loading ? (
+                      <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+                    ) : (
+                      t('authRedesign.updatePassword')
+                    )}
                   </GradientButton>
                 </form>
 
@@ -179,5 +202,5 @@ export function ResetPasswordPage({ setActivePage }: ResetPasswordPageProps) {
         </motion.div>
       </div>
     </div>
-  )
+  );
 }

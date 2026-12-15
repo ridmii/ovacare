@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Activity,
   Twitter,
@@ -9,76 +9,73 @@ import {
   Mail,
   Loader2,
   ShieldCheck,
-} from 'lucide-react'
-import { WhatsAppIcon } from './WhatsAppIcon'
+} from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
-const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001'
-const WHATSAPP_CHANNEL_URL =
-  'https://whatsapp.com/channel/0029VbCcXTL9MF9AlZa1Rf1X'
-const NEWSLETTER_MESSAGE_MS = 4000
+const FLASK_API = process.env.REACT_APP_FLASK_API || 'http://127.0.0.1:5001';
+const WHATSAPP_CHANNEL_URL = 'https://whatsapp.com/channel/0029VbCcXTL9MF9AlZa1Rf1X';
+const NEWSLETTER_MESSAGE_MS = 4000;
 
 interface FooterProps {
-  setActivePage: (page: string) => void
+  setActivePage: (page: string) => void;
 }
 
 export function Footer({ setActivePage }: FooterProps) {
-  const { t } = useTranslation()
-  const [newsletterEmail, setNewsletterEmail] = useState('')
-  const [subscribing, setSubscribing] = useState(false)
-  const [subscribeMessage, setSubscribeMessage] = useState<string | null>(null)
-  const [subscribeError, setSubscribeError] = useState<string | null>(null)
+  const { t } = useTranslation();
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeMessage, setSubscribeMessage] = useState<string | null>(null);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!subscribeMessage) return
+    if (!subscribeMessage) return;
 
     const timer = window.setTimeout(() => {
-      setSubscribeMessage(null)
-    }, NEWSLETTER_MESSAGE_MS)
+      setSubscribeMessage(null);
+    }, NEWSLETTER_MESSAGE_MS);
 
-    return () => window.clearTimeout(timer)
-  }, [subscribeMessage])
+    return () => window.clearTimeout(timer);
+  }, [subscribeMessage]);
 
   const handleNewsletterSubmit = async (event: React.FormEvent) => {
-    event.preventDefault()
-    const email = newsletterEmail.trim()
+    event.preventDefault();
+    const email = newsletterEmail.trim();
 
     if (!email) {
-      setSubscribeError(t('footer.newsletterInvalidEmail'))
-      setSubscribeMessage(null)
-      return
+      setSubscribeError(t('footer.newsletterInvalidEmail'));
+      setSubscribeMessage(null);
+      return;
     }
 
-    setSubscribing(true)
-    setSubscribeError(null)
-    setSubscribeMessage(null)
+    setSubscribing(true);
+    setSubscribeError(null);
+    setSubscribeMessage(null);
 
     try {
       const response = await fetch(`${FLASK_API}/api/newsletter/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || t('footer.newsletterError'))
+        throw new Error(data.error || t('footer.newsletterError'));
       }
 
       setSubscribeMessage(
         data.alreadySubscribed
           ? t('footer.newsletterAlreadySubscribed')
           : t('footer.newsletterSuccess')
-      )
-      setNewsletterEmail('')
+      );
+      setNewsletterEmail('');
     } catch (error) {
-      setSubscribeError(
-        error instanceof Error ? error.message : t('footer.newsletterError')
-      )
+      setSubscribeError(error instanceof Error ? error.message : t('footer.newsletterError'));
     } finally {
-      setSubscribing(false)
+      setSubscribing(false);
     }
-  }
+  };
 
   const socialLinks = [
     { Icon: Twitter, href: '#', label: 'Twitter' },
@@ -91,7 +88,7 @@ export function Footer({ setActivePage }: FooterProps) {
       label: t('footer.whatsappChannel'),
       external: true,
     },
-  ]
+  ];
 
   return (
     <footer className="relative overflow-hidden border-t border-[#302B43] bg-[#171524] pb-10 pt-16">
@@ -113,9 +110,7 @@ export function Footer({ setActivePage }: FooterProps) {
                 Ova<span className="ovacare-gradient-text">Care</span>
               </span>
             </button>
-            <p className="mb-6 text-sm leading-relaxed text-[#B8B1CC]">
-              {t('footer.description')}
-            </p>
+            <p className="mb-6 text-sm leading-relaxed text-[#B8B1CC]">{t('footer.description')}</p>
             <div className="flex items-center gap-2.5">
               {socialLinks.map(({ Icon, href, label, external }) => (
                 <a
@@ -185,9 +180,7 @@ export function Footer({ setActivePage }: FooterProps) {
             <h3 className="mb-4 font-heading text-xs font-bold uppercase tracking-wider text-[#F4F0FA]">
               {t('footer.followUs')}
             </h3>
-            <p className="mb-4 text-sm text-[#B8B1CC]">
-              {t('footer.newsletterDescription')}
-            </p>
+            <p className="mb-4 text-sm text-[#B8B1CC]">{t('footer.newsletterDescription')}</p>
             <form onSubmit={handleNewsletterSubmit} className="space-y-2.5">
               <div className="flex overflow-hidden rounded-xl border border-[#302B43] bg-[#1C192B] focus-within:border-[#908BFA]">
                 <input
@@ -242,5 +235,5 @@ export function Footer({ setActivePage }: FooterProps) {
         </div>
       </div>
     </footer>
-  )
+  );
 }

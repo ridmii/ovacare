@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import axios from 'axios';
 import { api } from '../utils/api';
 import { CheckCircle, Loader2, Printer } from 'lucide-react';
 import { GlassCard } from '../components/GlassCard';
@@ -109,7 +108,8 @@ export function BookingConfirmationPage() {
           <p className="booking-confirmation-message">{t('booking.confirmationMessage')}</p>
           {(confirmationState.patientEmail || booking.patientEmail) && (
             <p className="booking-confirmation-email-note">
-              {confirmationState.emailConfirmation?.sent && confirmationState.emailConfirmation?.delivered
+              {confirmationState.emailConfirmation?.sent &&
+              confirmationState.emailConfirmation?.delivered
                 ? t('booking.confirmationEmailSent', {
                     email: confirmationState.patientEmail || booking.patientEmail,
                   })
